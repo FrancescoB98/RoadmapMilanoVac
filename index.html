@@ -66,16 +66,78 @@
     }
   </style>
 </head>
-<body class="bg-stone-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 transition-colors duration-200 antialiased pb-24 md:pb-10">
+<body class="bg-stone-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 transition-colors duration-200 antialiased overflow-x-hidden pb-24 md:pb-10">
 
   <!-- Toast / Message Box (no alert()) -->
   <div id="toast" class="fixed bottom-20 md:bottom-6 right-4 z-50 hidden max-w-sm rounded-xl bg-slate-900 text-white dark:bg-indigo-600 px-4 py-3 text-sm font-medium shadow-xl"></div>
 
+  <!-- Left Slide-Out Drawer Backdrop -->
+  <div id="drawerBackdrop" class="fixed inset-0 z-50 bg-slate-950/50 backdrop-blur-[2px] opacity-0 pointer-events-none transition-opacity duration-300" aria-hidden="true"></div>
+
+  <!-- Left Slide-Out Navigation Drawer -->
+  <aside id="leftDrawer" class="fixed top-0 left-0 bottom-0 z-50 flex w-72 max-w-[84vw] -translate-x-full flex-col border-r border-stone-200 dark:border-slate-800 bg-white dark:bg-slate-950 shadow-2xl transition-transform duration-300 ease-out" aria-label="Menu di navigazione" aria-hidden="true">
+    <div class="flex items-center justify-between gap-3 border-b border-stone-200 dark:border-slate-800 px-4 py-3.5">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 text-xs font-extrabold text-white shadow">MI</div>
+        <div class="min-w-0">
+          <div class="text-sm font-extrabold tracking-tight truncate">Milano 3–6 Gen</div>
+          <div class="text-[11px] text-slate-500 dark:text-slate-400 truncate">Guida di viaggio</div>
+        </div>
+      </div>
+      <button id="menuCloseBtn" type="button" aria-label="Chiudi menu" class="flex h-9 w-9 items-center justify-center rounded-xl border border-stone-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-stone-100 dark:hover:bg-slate-800 transition">
+        ✕
+      </button>
+    </div>
+
+    <nav class="flex-1 overflow-y-auto p-3 space-y-1.5" aria-label="Sezioni">
+      <div class="px-3 pb-1 text-[11px] font-bold uppercase tracking-wider text-slate-400">Sezioni</div>
+      <button type="button" data-panel="itinerario" class="nav-tab-drawer flex w-full items-center gap-3 rounded-xl px-3.5 py-3 text-left text-sm font-bold transition bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400">
+        <span class="text-lg leading-none">🗓️</span>
+        <span>Itinerario &amp; Checklist</span>
+      </button>
+      <button type="button" data-panel="mappa" class="nav-tab-drawer flex w-full items-center gap-3 rounded-xl px-3.5 py-3 text-left text-sm font-semibold transition text-slate-700 dark:text-slate-200 hover:bg-stone-100 dark:hover:bg-slate-900">
+        <span class="text-lg leading-none">🗺️</span>
+        <span>Mappa Interattiva</span>
+      </button>
+      <button type="button" data-panel="chicche" class="nav-tab-drawer flex w-full items-center gap-3 rounded-xl px-3.5 py-3 text-left text-sm font-semibold transition text-slate-700 dark:text-slate-200 hover:bg-stone-100 dark:hover:bg-slate-900">
+        <span class="text-lg leading-none">✨</span>
+        <span>Chicche &amp; Food</span>
+      </button>
+      <button type="button" data-panel="budget" class="nav-tab-drawer flex w-full items-center gap-3 rounded-xl px-3.5 py-3 text-left text-sm font-semibold transition text-slate-700 dark:text-slate-200 hover:bg-stone-100 dark:hover:bg-slate-900">
+        <span class="text-lg leading-none">💶</span>
+        <span>Budget</span>
+      </button>
+      <button type="button" data-panel="gemini" class="nav-tab-drawer flex w-full items-center gap-3 rounded-xl px-3.5 py-3 text-left text-sm font-semibold transition text-slate-700 dark:text-slate-200 hover:bg-stone-100 dark:hover:bg-slate-900">
+        <span class="text-lg leading-none">🤖</span>
+        <span>Prompt per Gemini</span>
+      </button>
+    </nav>
+
+    <div class="border-t border-stone-200 dark:border-slate-800 p-4 space-y-3 text-xs">
+      <div class="rounded-xl bg-stone-100 dark:bg-slate-900 p-3 space-y-1">
+        <div class="font-bold text-slate-800 dark:text-slate-100">🏠 Alloggio Base</div>
+        <div class="text-slate-500 dark:text-slate-400">Corso di Porta Vigentina, 36 · M3 Crocetta</div>
+        <a href="https://www.google.com/maps/search/?api=1&query=Corso+di+Porta+Vigentina+36+Milano" target="_blank" rel="noopener" class="inline-flex items-center gap-1 pt-1 font-bold text-indigo-600 dark:text-indigo-400 hover:underline">
+          Apri su Google Maps ↗
+        </a>
+      </div>
+      <div class="flex items-center justify-between text-slate-500 dark:text-slate-400 px-1">
+        <span>Avanzamento tappe</span>
+        <span id="drawerProgress" class="font-bold text-indigo-600 dark:text-indigo-400">0% tappe</span>
+      </div>
+    </div>
+  </aside>
+
   <!-- Header -->
   <header class="sticky top-0 z-30 border-b border-stone-200/80 dark:border-slate-800 bg-white/90 dark:bg-slate-950/90 backdrop-blur">
-    <div class="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
-      <div class="flex items-center gap-3 min-w-0">
-        <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 text-white font-extrabold shadow-md">MI</div>
+    <div class="mx-auto flex max-w-7xl items-center justify-between gap-2.5 px-3 py-3 sm:px-6">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <button id="menuOpenBtn" type="button" aria-label="Apri menu di navigazione" aria-controls="leftDrawer" aria-expanded="false" class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-stone-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 hover:bg-stone-100 dark:hover:bg-slate-800 transition">
+          <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+        </button>
+        <div class="hidden sm:flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 text-white font-extrabold shadow-md">MI</div>
         <div class="min-w-0">
           <h1 class="text-sm sm:text-lg font-extrabold tracking-tight truncate">Milano 3–6 Gennaio 2027</h1>
           <p class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 truncate">Crocetta Charme · Corso di Porta Vigentina, 36</p>
@@ -83,18 +145,19 @@
       </div>
 
       <!-- Desktop Navigation Tabs -->
-      <nav class="hidden md:flex items-center gap-1 rounded-xl bg-stone-100 dark:bg-slate-900 p-1">
+      <nav class="hidden lg:flex items-center gap-1 rounded-xl bg-stone-100 dark:bg-slate-900 p-1">
         <button type="button" data-panel="itinerario" class="nav-tab rounded-lg px-3.5 py-2 text-xs font-bold transition bg-white dark:bg-slate-800 text-indigo-600 dark:text-indigo-400 shadow-sm">🗓️ Itinerario</button>
         <button type="button" data-panel="mappa" class="nav-tab rounded-lg px-3.5 py-2 text-xs font-bold transition text-slate-600 dark:text-slate-300 hover:text-slate-900">🗺️ Mappa</button>
         <button type="button" data-panel="chicche" class="nav-tab rounded-lg px-3.5 py-2 text-xs font-bold transition text-slate-600 dark:text-slate-300 hover:text-slate-900">✨ Chicche &amp; Food</button>
         <button type="button" data-panel="budget" class="nav-tab rounded-lg px-3.5 py-2 text-xs font-bold transition text-slate-600 dark:text-slate-300 hover:text-slate-900">💶 Budget</button>
+        <button type="button" data-panel="gemini" class="nav-tab rounded-lg px-3.5 py-2 text-xs font-bold transition text-slate-600 dark:text-slate-300 hover:text-slate-900">🤖 Gemini</button>
       </nav>
 
       <div class="flex items-center gap-2 shrink-0">
         <a href="https://www.google.com/maps/search/?api=1&query=Corso+di+Porta+Vigentina+36+Milano" target="_blank" rel="noopener" class="hidden sm:inline-flex items-center gap-1.5 rounded-xl border border-stone-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-xs font-semibold hover:bg-stone-100 dark:hover:bg-slate-800 transition">
           📍 Alloggio
         </a>
-        <button id="themeToggle" type="button" aria-label="Cambia tema" class="rounded-xl border border-stone-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-2 text-slate-700 dark:text-slate-200 hover:bg-stone-100 dark:hover:bg-slate-800 transition">
+        <button id="themeToggle" type="button" aria-label="Cambia tema" class="flex h-10 w-10 items-center justify-center rounded-xl border border-stone-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 hover:bg-stone-100 dark:hover:bg-slate-800 transition">
           <span id="themeIcon">🌙</span>
         </button>
       </div>
@@ -260,26 +323,76 @@
       </div>
     </section>
 
+    <!-- 5. Gemini Quick Context Prompt -->
+    <section id="panel-gemini" class="app-panel rounded-2xl border border-stone-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 sm:p-6 shadow-sm space-y-5">
+      <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <h3 class="text-lg sm:text-xl font-extrabold">🤖 Prompt Rapido per Gemini</h3>
+          <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">Contesto sintetico e preciso del viaggio da copiare o condividere al volo con Gemini in caso di imprevisti o consigli in diretta.</p>
+        </div>
+        <button id="resetGeminiBtn" type="button" class="self-start sm:self-auto rounded-xl border border-stone-200 dark:border-slate-700 px-3 py-2 text-xs font-semibold hover:bg-stone-100 dark:hover:bg-slate-800 transition">
+          ↺ Ripristina prompt
+        </button>
+      </div>
+
+      <!-- Chip rapidi per adattare la richiesta finale -->
+      <div class="space-y-2">
+        <div class="text-xs font-semibold text-slate-500 dark:text-slate-400">Adatta la richiesta finale (opzionale):</div>
+        <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1" id="geminiPresetChips">
+          <button type="button" data-gemini-preset="generic" class="gemini-preset-btn shrink-0 rounded-full bg-indigo-600 text-white px-3.5 py-1.5 text-xs font-bold shadow-sm">💬 Generico</button>
+          <button type="button" data-gemini-preset="rain" class="gemini-preset-btn shrink-0 rounded-full bg-stone-100 dark:bg-slate-800 px-3.5 py-1.5 text-xs font-semibold">🌧️ Piano pioggia</button>
+          <button type="button" data-gemini-preset="food" class="gemini-preset-btn shrink-0 rounded-full bg-stone-100 dark:bg-slate-800 px-3.5 py-1.5 text-xs font-semibold">🍝 Dove mangiare</button>
+          <button type="button" data-gemini-preset="transit" class="gemini-preset-btn shrink-0 rounded-full bg-stone-100 dark:bg-slate-800 px-3.5 py-1.5 text-xs font-semibold">🚇 Mezzi &amp; orari</button>
+          <button type="button" data-gemini-preset="open" class="gemini-preset-btn shrink-0 rounded-full bg-stone-100 dark:bg-slate-800 px-3.5 py-1.5 text-xs font-semibold">🏛️ Cosa è aperto</button>
+        </div>
+      </div>
+
+      <div class="space-y-2">
+        <label for="geminiPromptText" class="sr-only">Testo del prompt per Gemini</label>
+        <textarea id="geminiPromptText" rows="13" class="w-full rounded-2xl border border-stone-200 dark:border-slate-700 bg-stone-50 dark:bg-slate-950 p-3.5 text-xs sm:text-sm leading-relaxed text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+        <p class="text-[11px] text-slate-500 dark:text-slate-400">Puoi modificare il testo prima di copiarlo o condividerlo. Include date, orari, alloggio, trasporti, stile e tappe principali.</p>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+        <button id="copyGeminiBtn" type="button" class="flex items-center justify-center gap-2 rounded-xl border border-stone-200 dark:border-slate-700 bg-stone-100 dark:bg-slate-800 hover:bg-stone-200 dark:hover:bg-slate-700 px-4 py-3 text-sm font-bold transition">
+          📋 Copia prompt
+        </button>
+        <button id="shareGeminiBtn" type="button" class="sm:col-span-2 flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 text-white px-4 py-3 text-sm font-bold shadow-md transition">
+          ✨ Condividi a Gemini
+        </button>
+      </div>
+      <div class="flex items-center justify-between gap-2 rounded-xl bg-indigo-50/70 dark:bg-indigo-950/40 border border-indigo-200/60 dark:border-indigo-800/50 px-3.5 py-2.5 text-xs text-indigo-950 dark:text-indigo-200">
+        <span>Vuoi aprire subito Gemini nel browser?</span>
+        <button id="openGeminiWebBtn" type="button" class="shrink-0 font-bold text-indigo-600 dark:text-indigo-400 hover:underline">
+          Copia &amp; Apri Gemini ↗
+        </button>
+      </div>
+    </section>
+
   </main>
 
   <!-- Mobile Bottom Navigation Bar -->
-  <nav class="md:hidden fixed bottom-0 left-0 right-0 z-40 border-t border-stone-200 dark:border-slate-800 bg-white/95 dark:bg-slate-950/95 backdrop-blur px-2 py-1.5">
-    <div class="grid grid-cols-4 gap-1">
-      <button type="button" data-panel="itinerario" class="nav-tab-mobile flex flex-col items-center gap-0.5 rounded-xl py-1.5 text-[11px] font-bold text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-950/60">
+  <nav class="lg:hidden fixed bottom-0 left-0 right-0 z-40 border-t border-stone-200 dark:border-slate-800 bg-white/95 dark:bg-slate-950/95 backdrop-blur px-1.5 py-1.5">
+    <div class="grid grid-cols-5 gap-1">
+      <button type="button" data-panel="itinerario" class="nav-tab-mobile flex flex-col items-center gap-0.5 rounded-xl py-1.5 text-[10px] sm:text-[11px] font-bold text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-950/60">
         <span class="text-base leading-none">🗓️</span>
         <span>Itinerario</span>
       </button>
-      <button type="button" data-panel="mappa" class="nav-tab-mobile flex flex-col items-center gap-0.5 rounded-xl py-1.5 text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+      <button type="button" data-panel="mappa" class="nav-tab-mobile flex flex-col items-center gap-0.5 rounded-xl py-1.5 text-[10px] sm:text-[11px] font-semibold text-slate-500 dark:text-slate-400">
         <span class="text-base leading-none">🗺️</span>
         <span>Mappa</span>
       </button>
-      <button type="button" data-panel="chicche" class="nav-tab-mobile flex flex-col items-center gap-0.5 rounded-xl py-1.5 text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+      <button type="button" data-panel="chicche" class="nav-tab-mobile flex flex-col items-center gap-0.5 rounded-xl py-1.5 text-[10px] sm:text-[11px] font-semibold text-slate-500 dark:text-slate-400">
         <span class="text-base leading-none">✨</span>
         <span>Chicche</span>
       </button>
-      <button type="button" data-panel="budget" class="nav-tab-mobile flex flex-col items-center gap-0.5 rounded-xl py-1.5 text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+      <button type="button" data-panel="budget" class="nav-tab-mobile flex flex-col items-center gap-0.5 rounded-xl py-1.5 text-[10px] sm:text-[11px] font-semibold text-slate-500 dark:text-slate-400">
         <span class="text-base leading-none">💶</span>
         <span>Budget</span>
+      </button>
+      <button type="button" data-panel="gemini" class="nav-tab-mobile flex flex-col items-center gap-0.5 rounded-xl py-1.5 text-[10px] sm:text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+        <span class="text-base leading-none">🤖</span>
+        <span>Gemini</span>
       </button>
     </div>
   </nav>
@@ -352,7 +465,54 @@
       return url;
     }
 
-    // --- NAVIGAZIONE A SCHEDE (DESKTOP + MOBILE) ---
+    // --- LEFT SLIDE-OUT DRAWER ---
+    const leftDrawer = document.getElementById('leftDrawer');
+    const drawerBackdrop = document.getElementById('drawerBackdrop');
+    const menuOpenBtn = document.getElementById('menuOpenBtn');
+    const menuCloseBtn = document.getElementById('menuCloseBtn');
+
+    function openDrawer() {
+      if (!leftDrawer || !drawerBackdrop) return;
+      leftDrawer.classList.remove('-translate-x-full');
+      leftDrawer.setAttribute('aria-hidden', 'false');
+      drawerBackdrop.classList.remove('opacity-0', 'pointer-events-none');
+      drawerBackdrop.classList.add('opacity-100');
+      if (menuOpenBtn) menuOpenBtn.setAttribute('aria-expanded', 'true');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeDrawer() {
+      if (!leftDrawer || !drawerBackdrop) return;
+      leftDrawer.classList.add('-translate-x-full');
+      leftDrawer.setAttribute('aria-hidden', 'true');
+      drawerBackdrop.classList.add('opacity-0', 'pointer-events-none');
+      drawerBackdrop.classList.remove('opacity-100');
+      if (menuOpenBtn) menuOpenBtn.setAttribute('aria-expanded', 'false');
+      document.body.style.overflow = '';
+    }
+
+    if (menuOpenBtn) menuOpenBtn.addEventListener('click', openDrawer);
+    if (menuCloseBtn) menuCloseBtn.addEventListener('click', closeDrawer);
+    if (drawerBackdrop) drawerBackdrop.addEventListener('click', closeDrawer);
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') closeDrawer();
+    });
+
+    // Swipe left to close drawer on touch devices
+    let touchStartX = null;
+    if (leftDrawer) {
+      leftDrawer.addEventListener('touchstart', e => {
+        touchStartX = e.touches[0].clientX;
+      }, { passive: true });
+      leftDrawer.addEventListener('touchend', e => {
+        if (touchStartX === null) return;
+        const deltaX = e.changedTouches[0].clientX - touchStartX;
+        if (deltaX < -55) closeDrawer();
+        touchStartX = null;
+      }, { passive: true });
+    }
+
+    // --- NAVIGAZIONE A SCHEDE (DESKTOP + MOBILE + DRAWER) ---
     function switchPanel(panelName) {
       document.querySelectorAll('.app-panel').forEach(p => {
         p.classList.toggle('active', p.id === `panel-${panelName}`);
@@ -368,9 +528,18 @@
       document.querySelectorAll('.nav-tab-mobile').forEach(btn => {
         const active = btn.dataset.panel === panelName;
         btn.className = active
-          ? 'nav-tab-mobile flex flex-col items-center gap-0.5 rounded-xl py-1.5 text-[11px] font-bold text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-950/60'
-          : 'nav-tab-mobile flex flex-col items-center gap-0.5 rounded-xl py-1.5 text-[11px] font-semibold text-slate-500 dark:text-slate-400';
+          ? 'nav-tab-mobile flex flex-col items-center gap-0.5 rounded-xl py-1.5 text-[10px] sm:text-[11px] font-bold text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-950/60'
+          : 'nav-tab-mobile flex flex-col items-center gap-0.5 rounded-xl py-1.5 text-[10px] sm:text-[11px] font-semibold text-slate-500 dark:text-slate-400';
       });
+
+      document.querySelectorAll('.nav-tab-drawer').forEach(btn => {
+        const active = btn.dataset.panel === panelName;
+        btn.className = active
+          ? 'nav-tab-drawer flex w-full items-center gap-3 rounded-xl px-3.5 py-3 text-left text-sm font-bold transition bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400'
+          : 'nav-tab-drawer flex w-full items-center gap-3 rounded-xl px-3.5 py-3 text-left text-sm font-semibold transition text-slate-700 dark:text-slate-200 hover:bg-stone-100 dark:hover:bg-slate-900';
+      });
+
+      closeDrawer();
 
       if (panelName === 'mappa') {
         setTimeout(() => map.invalidateSize(), 120);
@@ -378,7 +547,7 @@
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    document.querySelectorAll('.nav-tab, .nav-tab-mobile').forEach(btn => {
+    document.querySelectorAll('.nav-tab, .nav-tab-mobile, .nav-tab-drawer').forEach(btn => {
       btn.addEventListener('click', () => switchPanel(btn.dataset.panel));
     });
 
@@ -435,6 +604,8 @@
       const pct = mainItems.length ? Math.round((doneIds.length / mainItems.length) * 100) : 0;
       const el = document.getElementById('progressSummary');
       if (el) el.textContent = `${pct}% tappe`;
+      const drawerEl = document.getElementById('drawerProgress');
+      if (drawerEl) drawerEl.textContent = `${pct}% tappe`;
     }
 
     function showToast(msg) {
@@ -749,12 +920,117 @@
       localStorage.setItem(STORAGE_KEYS.theme, isDark ? 'dark' : 'light');
     });
 
+    // --- PROMPT RAPIDO PER GEMINI ---
+    const GEMINI_PRESETS = {
+      generic: 'In base a questi dati, aiutami con: [scrivi qui la tua richiesta, es. alternative vicino a me / cambio programma / consigli pratici].',
+      rain: 'Piove o fa molto freddo: suggeriscimi 2-3 alternative al chiuso (chiese, gallerie, mercati coperti, caffè storici) comode dalla zona attuale o da Crocetta/M3.',
+      food: 'Consigliami un posto economico e verace (street food, forno o trattoria) aperto adesso vicino alla mia tappa/zona, senza trappole per turisti.',
+      transit: 'Indicami il percorso più rapido con metro M3 / tram ATM (considerando eventuali orari festivi del 3 gen o Epifania 6 gen) per spostarmi da qui alla prossima tappa o tornare all’alloggio.',
+      open: 'Considerando il giorno della settimana (attenzione alle chiusure del lunedì 4/1 e al festivo del 6/1), dimmi cosa è sicuramente aperto in questa fascia oraria.'
+    };
+
+    function buildGeminiPrompt(presetKey = 'generic') {
+      const ending = GEMINI_PRESETS[presetKey] || GEMINI_PRESETS.generic;
+      return [
+        'Contesto rapido del mio viaggio a Milano (usalo come riferimento):',
+        '- Date e durata: 3–6 gennaio 2027 (3 notti). Arrivo dom 3/1 ore 13:41; partenza mer 6/1 mattina presto (Epifania, festivo).',
+        '- Alloggio (base): Crocetta Charme, Corso di Porta Vigentina 36, Milano (zona Crocetta / Porta Romana, metro M3 Crocetta a 2 min a piedi).',
+        '- Trasporti: Metro M3 sotto casa; biglietto ATM €2,20 / pass 3 giorni €15,50 (verifica orari festivi il 6/1).',
+        '- Stile e vincoli: ritmi tranquilli, chicche nascoste, cortili, case-museo, street food e trattorie economiche/veraci. Attenzione ai musei civici chiusi lunedì 4/1.',
+        '- Programma sintetico:',
+        '  • Dom 3/1: Arrivo 13:41, Rotonda della Besana, Chiostri Statale, cena Trattoria de la Trebia.',
+        '  • Lun 4/1: Cortili Quadrilatero/Palazzo Morando, Panzerotti Luini, Brera (solo cortili/passaggi), cena Osteria del Trenino.',
+        '  • Mar 5/1: Casa Museo Boschi Di Stefano, Mercato Porta Venezia, Vicolo dei Lavandai/Navigli, cena Rosticceria Ticinese.',
+        '  • Mer 6/1: Colazione sotto casa, eventuale Sant’Eustorgio (esterno), partenza mattina presto.',
+        '  • Extra opzionali: San Bernardino alle Ossa, San Maurizio al Monastero Maggiore, Via Lincoln, Casa Galimberti.',
+        '',
+        `Richiesta: ${ending}`
+      ].join('\n');
+    }
+
+    async function copyToClipboard(text) {
+      if (navigator.clipboard && window.isSecureContext) {
+        try {
+          await navigator.clipboard.writeText(text);
+          return true;
+        } catch (_) {
+          // fallback below
+        }
+      }
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      const ok = document.execCommand('copy');
+      document.body.removeChild(ta);
+      return ok;
+    }
+
+    const geminiPromptEl = document.getElementById('geminiPromptText');
+    let activeGeminiPreset = 'generic';
+
+    function setGeminiPreset(presetKey) {
+      activeGeminiPreset = presetKey;
+      document.querySelectorAll('.gemini-preset-btn').forEach(btn => {
+        const active = btn.dataset.geminiPreset === presetKey;
+        btn.className = active
+          ? 'gemini-preset-btn shrink-0 rounded-full bg-indigo-600 text-white px-3.5 py-1.5 text-xs font-bold shadow-sm'
+          : 'gemini-preset-btn shrink-0 rounded-full bg-stone-100 dark:bg-slate-800 px-3.5 py-1.5 text-xs font-semibold';
+      });
+      if (geminiPromptEl) geminiPromptEl.value = buildGeminiPrompt(presetKey);
+    }
+
+    document.querySelectorAll('.gemini-preset-btn').forEach(btn => {
+      btn.addEventListener('click', () => setGeminiPreset(btn.dataset.geminiPreset));
+    });
+
+    document.getElementById('resetGeminiBtn')?.addEventListener('click', () => {
+      setGeminiPreset(activeGeminiPreset);
+      showToast('Prompt ripristinato');
+    });
+
+    document.getElementById('copyGeminiBtn')?.addEventListener('click', async () => {
+      const text = geminiPromptEl?.value || buildGeminiPrompt(activeGeminiPreset);
+      await copyToClipboard(text);
+      showToast('Prompt copiato negli appunti!');
+    });
+
+    document.getElementById('openGeminiWebBtn')?.addEventListener('click', async () => {
+      const text = geminiPromptEl?.value || buildGeminiPrompt(activeGeminiPreset);
+      await copyToClipboard(text);
+      showToast('Prompt copiato! Incollalo su Gemini');
+      window.open('https://gemini.google.com/app', '_blank', 'noopener');
+    });
+
+    document.getElementById('shareGeminiBtn')?.addEventListener('click', async () => {
+      const text = geminiPromptEl?.value || buildGeminiPrompt(activeGeminiPreset);
+      if (navigator.share) {
+        try {
+          await navigator.share({
+            title: 'Contesto Viaggio Milano 3–6 Gen 2027',
+            text
+          });
+          showToast('Prompt condiviso!');
+          return;
+        } catch (err) {
+          if (err && err.name === 'AbortError') return;
+        }
+      }
+      await copyToClipboard(text);
+      showToast('Prompt copiato! Incollalo su Gemini');
+      window.open('https://gemini.google.com/app', '_blank', 'noopener');
+    });
+
     // Avvio iniziale
     updateProgressSummary();
     renderDayTab();
     renderMap();
     renderDirectory();
     renderBudget();
+    setGeminiPreset('generic');
   </script>
 </body>
 </html>

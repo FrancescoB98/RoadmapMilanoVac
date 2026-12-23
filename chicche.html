@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chicche &amp; Food · Milano 3–6 Gennaio 2027</title>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: { extend: { fontFamily: { sans: ['Inter', 'sans-serif'] } } }
+    };
+  </script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body data-page="chicche" class="bg-stone-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 transition-colors duration-200 antialiased overflow-x-hidden pb-10">
+
+  <main class="page-enter mx-auto max-w-7xl space-y-6 px-4 py-5 sm:px-6">
+    <section class="rounded-2xl border border-stone-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 sm:p-6 shadow-sm space-y-5">
+      <div class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <h2 class="text-lg sm:text-xl font-extrabold">Chicche Nascoste (Da Visitare &amp; Food)</h2>
+          <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">Luoghi insoliti, chiese segrete, quartieri arcobaleno, forni storici e trattorie popolari.</p>
+        </div>
+        <div class="flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
+          <div class="relative w-full sm:w-64">
+            <input id="searchChicche" type="search" placeholder="Cerca nome o zona..." class="w-full rounded-xl border border-stone-200 dark:border-slate-700 bg-stone-50 dark:bg-slate-800 pl-9 pr-3 py-2 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            <span class="pointer-events-none absolute left-3 top-2 text-xs opacity-60">🔍</span>
+          </div>
+          <button id="sortNearbyBtn" type="button" class="shrink-0 rounded-xl border border-stone-200 dark:border-slate-700 bg-stone-100 dark:bg-slate-800 hover:bg-stone-200 dark:hover:bg-slate-700 px-3 py-2 text-xs font-bold transition">
+            📍 Più vicini a me
+          </button>
+        </div>
+      </div>
+
+      <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1" id="quickFilterChips">
+        <button type="button" data-chip="all" class="chip-btn shrink-0 rounded-full bg-indigo-600 text-white px-3.5 py-1.5 text-xs font-bold shadow-sm">Tutto</button>
+        <button type="button" data-chip="sight" class="chip-btn shrink-0 rounded-full bg-stone-100 dark:bg-slate-800 px-3.5 py-1.5 text-xs font-semibold">✨ Da visitare</button>
+        <button type="button" data-chip="colazione" class="chip-btn shrink-0 rounded-full bg-stone-100 dark:bg-slate-800 px-3.5 py-1.5 text-xs font-semibold">🥐 Colazione</button>
+        <button type="button" data-chip="pranzo" class="chip-btn shrink-0 rounded-full bg-stone-100 dark:bg-slate-800 px-3.5 py-1.5 text-xs font-semibold">🥪 Pranzo</button>
+        <button type="button" data-chip="cena" class="chip-btn shrink-0 rounded-full bg-stone-100 dark:bg-slate-800 px-3.5 py-1.5 text-xs font-semibold">🍝 Cena</button>
+        <button type="button" data-chip="free" class="chip-btn shrink-0 rounded-full bg-stone-100 dark:bg-slate-800 px-3.5 py-1.5 text-xs font-semibold">🆓 Gratis</button>
+        <button type="button" data-chip="low" class="chip-btn shrink-0 rounded-full bg-stone-100 dark:bg-slate-800 px-3.5 py-1.5 text-xs font-semibold">💶 Low-cost</button>
+      </div>
+
+      <div id="directoryGrid" class="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3"></div>
+    </section>
+  </main>
+
+  <script src="js/data.js"></script>
+  <script src="js/layout.js"></script>
+  <script>
+    let activeChip = 'all';
+    let userCoords = null;
+
+    function renderDirectory() {
+      const q = (document.getElementById('searchChicche')?.value || '').trim().toLowerCase();
+
+      let list = PLACES.filter(p => {
+        const matchChip =
+          activeChip === 'all' ||
+          (activeChip === 'free' && p.priceKey === 'free') ||
+          (activeChip === 'low' && p.priceKey === 'low') ||
+          p.kind === activeChip;
+        const matchText = !q || `${p.name} ${p.address} ${p.desc}`.toLowerCase().includes(q);
+        return matchChip && matchText;
+      }).map(p => ({
+        ...p,
+        dist: userCoords ? haversineMeters(userCoords.lat, userCoords.lng, p.lat, p.lng) : null
+      }));
+
+      if (userCoords) {
+        list.sort((a, b) => a.dist - b.dist);
+      }
+
+      const grid = document.getElementById('directoryGrid');
+
+      if (!list.length) {
+        grid.innerHTML = `<div class="col-span-full rounded-xl border border-dashed border-stone-300 dark:border-slate-700 p-8 text-center text-sm text-slate-500">Nessun risultato con questi filtri.</div>`;
+        return;
+      }
+
+      grid.innerHTML = list.map(p => `
+        <article class="rounded-2xl border border-stone-200 dark:border-slate-800 p-4 flex flex-col justify-between gap-3 hover:shadow-md transition">
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between gap-2 text-xs">
+              <span class="rounded-full bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 px-2.5 py-0.5 font-semibold">${KIND_LABELS[p.kind] || p.kind}</span>
+              <div class="flex items-center gap-2">
+                ${p.dist !== null ? `<span class="rounded-full bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 px-2 py-0.5 font-bold">${formatDistance(p.dist)}</span>` : ''}
+                <span class="font-bold text-slate-700 dark:text-slate-200">${p.priceTag}</span>
+              </div>
+            </div>
+            <h3 class="font-bold text-base leading-snug">${p.name}</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400">📍 ${p.address}</p>
+            <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300">${p.desc}</p>
+          </div>
+          <div class="flex items-center justify-between gap-2 pt-3 border-t border-stone-100 dark:border-slate-800 text-xs">
+            <span class="text-slate-400">${p.time === 'Extra' ? 'Chicca extra' : `Giorno ${p.day} · ${p.time}`}</span>
+            <div class="flex items-center gap-2">
+              <a href="mappa.html?focus=${p.id}" class="font-semibold text-slate-600 dark:text-slate-300 hover:underline">Mappa</a>
+              <a href="${gmapsPlaceUrl(p)}" target="_blank" rel="noopener" class="rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white px-2.5 py-1 font-semibold transition">Google Maps ↗</a>
+            </div>
+          </div>
+        </article>
+      `).join('');
+    }
+
+    document.getElementById('sortNearbyBtn')?.addEventListener('click', () => {
+      if (!navigator.geolocation) {
+        showToast('Geolocalizzazione non supportata');
+        return;
+      }
+      showToast('Calcolo distanze...');
+      navigator.geolocation.getCurrentPosition(
+        pos => {
+          userCoords = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+          const btn = document.getElementById('sortNearbyBtn');
+          if (btn) btn.className = 'shrink-0 rounded-xl bg-indigo-600 text-white px-3 py-2 text-xs font-bold shadow-sm transition';
+          renderDirectory();
+          showToast('Ordinati dal più vicino!');
+        },
+        () => showToast('Attiva il GPS per ordinare per distanza'),
+        { enableHighAccuracy: true, timeout: 8000 }
+      );
+    });
+
+    document.querySelectorAll('.chip-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        activeChip = btn.dataset.chip;
+        document.querySelectorAll('.chip-btn').forEach(b => {
+          const active = b.dataset.chip === activeChip;
+          b.className = active
+            ? 'chip-btn shrink-0 rounded-full bg-indigo-600 text-white px-3.5 py-1.5 text-xs font-bold shadow-sm'
+            : 'chip-btn shrink-0 rounded-full bg-stone-100 dark:bg-slate-800 px-3.5 py-1.5 text-xs font-semibold';
+        });
+        renderDirectory();
+      });
+    });
+
+    document.getElementById('searchChicche').addEventListener('input', renderDirectory);
+    renderDirectory();
+  </script>
+</body>
+</html>

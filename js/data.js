@@ -1,0 +1,162 @@
+// --- DATI CONDIVISI VIAGGIO MILANO 3–6 GENNAIO 2027 ---
+
+const STORAGE_KEYS = {
+  done: 'mi2027_done',
+  budget: 'mi2027_budget',
+  theme: 'mi2027_theme',
+  notes: 'mi2027_notes'
+};
+
+const BASE_STAY = {
+  id: 'base',
+  name: 'Crocetta Charme 2broom with Terrace',
+  address: 'Corso di Porta Vigentina, 36, Milano',
+  lat: 45.4566,
+  lng: 9.1986,
+  cat: 'base',
+  day: 0,
+  label: '🏠',
+  color: '#4f46e5',
+  priceTag: 'Base',
+  note: 'Check-in self-service (verifica orario con host). Metro M3 Crocetta a 2 min a piedi.'
+};
+
+const PLACES = [
+  // Giorno 1 (Dom 3 gen)
+  { id: 'd1-1', day: 1, order: 1, cat: 'sight', kind: 'sight', priceKey: 'free', name: 'Rotonda della Besana', address: 'Via Enrico Besana, 12, Milano', lat: 45.4616, lng: 9.2054, priceTag: 'Gratis', time: '14:35', move: '8 min a piedi da Crocetta', desc: 'Ex chiesa barocca con porticato ellittico e giardino nascosto, ottima per sgranchirsi appena arrivati.' },
+  { id: 'd1-2', day: 1, order: 2, cat: 'food', kind: 'pranzo', priceKey: 'low', name: 'Panificio / Gastronomia Porta Romana', address: 'Corso di Porta Romana 72, Milano', lat: 45.4578, lng: 9.1972, priceTag: '€5–€9', time: '15:10', move: '6 min a piedi', desc: 'Focaccia calda, pizzette e tramezzini al volo se il treno ha fatto tardi.' },
+  { id: 'd1-3', day: 1, order: 3, cat: 'sight', kind: 'sight', priceKey: 'free', name: 'Chiostri dell’Università Statale', address: 'Via Festa del Perdono, 7, Milano', lat: 45.4596, lng: 9.1956, priceTag: 'Gratis', time: '15:45', move: '5 min a piedi', desc: 'Cortili rinascimentali monumentali nel cuore del quartiere, spesso tranquilli la domenica.' },
+  { id: 'd1-4', day: 1, order: 4, cat: 'food', kind: 'cena', priceKey: 'mid', name: 'Trattoria de la Trebia', address: 'Via Trebbia, 32, Milano', lat: 45.4535, lng: 9.2082, priceTag: '€15–€22', time: '19:30', move: '12 min a piedi / M3', desc: 'Osteria di quartiere verace e senza fronzoli: pizzoccheri, mondeghili e vino della casa.' },
+
+  // Giorno 2 (Lun 4 gen)
+  { id: 'd2-1', day: 2, order: 1, cat: 'food', kind: 'colazione', priceKey: 'low', name: 'Forno & Caffetteria Vigentina', address: 'Corso di Porta Vigentina, Milano', lat: 45.4558, lng: 9.1995, priceTag: '€3–€6', time: '08:45', move: '2 min da casa', desc: 'Caffè e lievito caldo prima di uscire. Ottima partenza per una giornata a piedi.' },
+  { id: 'd2-2', day: 2, order: 2, cat: 'sight', kind: 'sight', priceKey: 'free', name: 'Cortile di Palazzo Morando & Quadrilatero', address: 'Via Sant’Andrea, 6, Milano', lat: 45.4705, lng: 9.1965, priceTag: 'Gratis', time: '09:45', move: '18 min M3 + piedi', desc: 'I musei civici sono in genere chiusi il lunedì, quindi goditi cortili, passaggi e facciate.' },
+  { id: 'd2-3', day: 2, order: 3, cat: 'food', kind: 'pranzo', priceKey: 'low', name: 'Panzerotti Luini', address: 'Via Santa Radegonda, 16, Milano', lat: 45.4654, lng: 9.1904, priceTag: '€4–€8', time: '12:30', move: '10 min a piedi', desc: 'Classico intramontabile di Milano (al forno o fritti). Meglio evitare l’ora di punta.' },
+  { id: 'd2-4', day: 2, order: 4, cat: 'sight', kind: 'sight', priceKey: 'free', name: 'Cortile d’Onore di Brera & Passaggi', address: 'Via Brera, 28, Milano', lat: 45.4720, lng: 9.1879, priceTag: 'Gratis', time: '14:30', move: '10 min a piedi', desc: 'Passeggiata tra viuzze, botteghe di restauro e cortili (Pinacoteca chiusa il lunedì).' },
+  { id: 'd2-5', day: 2, order: 5, cat: 'food', kind: 'cena', priceKey: 'mid', name: 'Osteria del Trenino (zona Centrale)', address: 'Via San Gregorio, 46, Milano', lat: 45.4785, lng: 9.2022, priceTag: '€15–€22', time: '19:45', move: '15 min M3', desc: 'Cucina casalinga abbondante e prezzi onesti per recuperare dopo una giornata a piedi.' },
+
+  // Giorno 3 (Mar 5 gen)
+  { id: 'd3-1', day: 3, order: 1, cat: 'sight', kind: 'sight', priceKey: 'mid', name: 'Casa Museo Boschi Di Stefano', address: 'Via Giorgio Jan, 15, Milano', lat: 45.4766, lng: 9.2116, priceTag: '€0–€10', time: '10:15', move: '20 min M3 + bus', desc: 'Appartamento-museo del Novecento italiano (aperto mar–dom, ottima alternativa al lunedì).' },
+  { id: 'd3-2', day: 3, order: 2, cat: 'food', kind: 'pranzo', priceKey: 'low', name: 'Mercato Comunale Porta Venezia', address: 'Corso Buenos Aires, Milano', lat: 45.4760, lng: 9.2065, priceTag: '€6–€12', time: '13:00', move: '7 min a piedi', desc: 'Piatti pronti, focacce e formaggi per un pranzo veloce o da portare in terrazza.' },
+  { id: 'd3-3', day: 3, order: 3, cat: 'sight', kind: 'sight', priceKey: 'free', name: 'Vicolo dei Lavandai & Cortili Navigli', address: 'Ripa di Porta Ticinese, Milano', lat: 45.4525, lng: 9.1763, priceTag: 'Gratis', time: '15:30', move: '22 min tram/metro', desc: 'Angolo storico tra i più fotogenici, perfetto nel tardo pomeriggio prima delle luci serali.' },
+  { id: 'd3-4', day: 3, order: 4, cat: 'food', kind: 'cena', priceKey: 'low', name: 'Rosticceria & Trattoria Ticinese', address: 'Corso di Porta Ticinese, Milano', lat: 45.4562, lng: 9.1818, priceTag: '€10–€18', time: '19:30', move: '8 min a piedi', desc: 'Focacce farcite, tranci e piatti popolari lontani dai locali turistici più cari.' },
+
+  // Giorno 4 (Mer 6 gen)
+  { id: 'd4-1', day: 4, order: 1, cat: 'food', kind: 'colazione', priceKey: 'low', name: 'Forno & Caffetteria Mattutino (Pre-Partenza)', address: 'Corso di Porta Vigentina, 36, Milano', lat: 45.4562, lng: 9.1982, priceTag: '€3–€6', time: '06:30', move: 'Sotto casa', desc: 'Brioche al volo e acqua per il viaggio. Controlla le prime corse M3 Crocetta.' },
+  { id: 'd4-2', day: 4, order: 2, cat: 'sight', kind: 'sight', priceKey: 'free', name: 'Basilica di Sant’Eustorgio (esterno)', address: 'Piazza Sant’Eustorgio, 1, Milano', lat: 45.4547, lng: 9.1806, priceTag: 'Gratis', time: '07:15', move: 'Solo se hai margine', desc: 'Simbolo legato ai Magi e all’Epifania: perfetta tappa veloce o nota per il ritorno.' },
+
+  // Chicche Extra da Visitare (non legate a un orario rigido)
+  { id: 'x-1', day: 1, order: 5, cat: 'sight', kind: 'sight', priceKey: 'free', name: 'Santuario di San Bernardino alle Ossa', address: 'Piazza Santo Stefano, Milano', lat: 45.4628, lng: 9.1955, priceTag: 'Gratis', time: 'Extra', move: '10 min da Crocetta', desc: 'Piccola cappella barocca unica in Italia, decorata con ossa e teschi in geometrie suggestive.' },
+  { id: 'x-2', day: 2, order: 6, cat: 'sight', kind: 'sight', priceKey: 'free', name: 'Chiesa di San Maurizio al Monastero Maggiore', address: 'Corso Magenta, 15, Milano', lat: 45.4656, lng: 9.1792, priceTag: 'Gratis', time: 'Extra', move: '15 min M1/piedi', desc: 'La "Cappella Sistina di Milano": da fuori sobria, dentro completamente affrescata dal Luini.' },
+  { id: 'x-3', day: 3, order: 5, cat: 'sight', kind: 'sight', priceKey: 'free', name: 'Via Lincoln (Quartiere Arcobaleno)', address: 'Via Abramo Lincoln, Milano', lat: 45.4666, lng: 9.2174, priceTag: 'Gratis', time: 'Extra', move: '18 min tram/piedi', desc: 'Stradina silenziosa di villette operaie dipinte in colori pastello con giardinetti fioriti.' },
+  { id: 'x-4', day: 3, order: 6, cat: 'sight', kind: 'sight', priceKey: 'free', name: 'Casa Galimberti (Liberty)', address: 'Via Malpighi, 3, Milano', lat: 45.4754, lng: 9.2059, priceTag: 'Gratis', time: 'Extra', move: 'Vicino Porta Venezia', desc: 'Uno dei capolavori del Liberty milanese con piastrelle in ceramica dipinta a mano.' }
+].map(p => ({ ...p, day: Number(p.day) }));
+
+const DAY_META = {
+  1: { title: 'Dom 3 Gen · Arrivo & Quadronno', color: '#4f46e5', alert: 'Arrivo alle 13:41. Check-in rapido e passeggiata leggera vicino a Crocetta.' },
+  2: { title: 'Lun 4 Gen · Cortili & Brera Slow', color: '#059669', alert: 'Nota: molti musei civici sono chiusi il lunedì. Ottimo giorno per cortili e chiese.' },
+  3: { title: 'Mar 5 Gen · Case-Museo & Navigli', color: '#d97706', alert: 'Musei aperti! Perfetto per Casa Boschi Di Stefano e tramonto ai Navigli.' },
+  4: { title: 'Mer 6 Gen · Epifania & Partenza', color: '#e11d48', alert: 'Partenza mattina presto. Verifica gli orari festivi ATM per la linea M3.' }
+};
+
+const DEFAULT_BUDGET = [
+  { id: 'atm', label: 'Abbonamento ATM 3 giorni (o biglietti singoli)', qty: 2, unit: 15.5 },
+  { id: 'colazioni', label: 'Colazioni in forno/caffetteria', qty: 6, unit: 4.5 },
+  { id: 'pranzi', label: 'Pranzi low-cost (focacce, Luini, mercati)', qty: 6, unit: 8.5 },
+  { id: 'cene', label: 'Cene in trattorie/osterie veraci', qty: 6, unit: 18.0 },
+  { id: 'extra', label: 'Extra / ingressi / caffè', qty: 1, unit: 20.0 }
+];
+
+const KIND_LABELS = {
+  sight: '✨ Da visitare',
+  colazione: '🥐 Colazione',
+  pranzo: '🥪 Pranzo',
+  cena: '🍝 Cena'
+};
+
+const GEMINI_PRESETS = {
+  generic: 'In base a questi dati, aiutami con: [scrivi qui la tua richiesta, es. alternative vicino a me / cambio programma / consigli pratici].',
+  rain: 'Piove o fa molto freddo: suggeriscimi 2-3 alternative al chiuso (chiese, gallerie, mercati coperti, caffè storici) comode dalla zona attuale o da Crocetta/M3.',
+  food: 'Consigliami un posto economico e verace (street food, forno o trattoria) aperto adesso vicino alla mia tappa/zona, senza trappole per turisti.',
+  transit: 'Indicami il percorso più rapido con metro M3 / tram ATM (considerando eventuali orari festivi del 3 gen o Epifania 6 gen) per spostarmi da qui alla prossima tappa o tornare all’alloggio.',
+  open: 'Considerando il giorno della settimana (attenzione alle chiusure del lunedì 4/1 e al festivo del 6/1), dimmi cosa è sicuramente aperto in questa fascia oraria.'
+};
+
+function buildGeminiPrompt(presetKey = 'generic', options = {}) {
+  const ending = GEMINI_PRESETS[presetKey] || GEMINI_PRESETS.generic;
+  const doneIds = Array.isArray(options.doneIds) ? options.doneIds : [];
+  const gpsCoords = options.gpsCoords || null;
+
+  const nowStr = new Date().toLocaleString('it-IT', {
+    weekday: 'short',
+    day: '2-digit',
+    month: 'short',
+    hour: '2-digit',
+    minute: '2-digit'
+  });
+
+  const doneNames = PLACES.filter(p => doneIds.includes(p.id)).map(p => p.name);
+  const lines = [
+    'Contesto rapido del mio viaggio a Milano (usalo come riferimento):',
+    `- Momento attuale: ${nowStr}.`,
+    '- Date e durata: 3–6 gennaio 2027 (3 notti). Arrivo dom 3/1 ore 13:41; partenza mer 6/1 mattina presto (Epifania, festivo).',
+    '- Alloggio (base): Crocetta Charme, Corso di Porta Vigentina 36, Milano (zona Crocetta / Porta Romana, metro M3 Crocetta a 2 min a piedi).',
+    '- Trasporti: Metro M3 sotto casa; biglietto ATM €2,20 / pass 3 giorni €15,50 (verifica orari festivi il 6/1).',
+    '- Stile e vincoli: ritmi tranquilli, chicche nascoste, cortili, case-museo, street food e trattorie economiche/veraci. Attenzione ai musei civici chiusi lunedì 4/1.',
+    '- Programma sintetico:',
+    '  • Dom 3/1: Arrivo 13:41, Rotonda della Besana, Chiostri Statale, cena Trattoria de la Trebia.',
+    '  • Lun 4/1: Cortili Quadrilatero/Palazzo Morando, Panzerotti Luini, Brera (solo cortili/passaggi), cena Osteria del Trenino.',
+    '  • Mar 5/1: Casa Museo Boschi Di Stefano, Mercato Porta Venezia, Vicolo dei Lavandai/Navigli, cena Rosticceria Ticinese.',
+    '  • Mer 6/1: Colazione sotto casa, eventuale Sant’Eustorgio (esterno), partenza mattina presto.',
+    '  • Extra opzionali: San Bernardino alle Ossa, San Maurizio al Monastero Maggiore, Via Lincoln, Casa Galimberti.'
+  ];
+
+  if (doneNames.length) {
+    lines.push(`- Tappe già fatte finora (${doneNames.length}): ${doneNames.join(', ')}.`);
+  }
+
+  if (gpsCoords && typeof gpsCoords.lat === 'number' && typeof gpsCoords.lng === 'number') {
+    const lat = gpsCoords.lat.toFixed(5);
+    const lng = gpsCoords.lng.toFixed(5);
+    lines.push(`- Mia posizione GPS attuale: ${lat}, ${lng} (https://maps.google.com/?q=${lat},${lng}).`);
+  }
+
+  lines.push('', `Richiesta: ${ending}`);
+  return lines.join('\n');
+}
+
+function gmapsPlaceUrl(place) {
+  const query = encodeURIComponent(`${place.name}, ${place.address}`);
+  return `https://www.google.com/maps/search/?api=1&query=${query}`;
+}
+
+function gmapsBackToStayUrl() {
+  return `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(BASE_STAY.address)}&travelmode=transit`;
+}
+
+function gmapsDayRouteUrl(day) {
+  const items = PLACES.filter(p => p.day === day && p.time !== 'Extra').sort((a, b) => a.order - b.order);
+  if (!items.length) return gmapsPlaceUrl(BASE_STAY);
+  const origin = encodeURIComponent(BASE_STAY.address);
+  const destination = encodeURIComponent(`${items[items.length - 1].lat},${items[items.length - 1].lng}`);
+  const waypoints = items.slice(0, -1).map(p => `${p.lat},${p.lng}`).join('|');
+  let url = `https://www.google.com/maps/dir/?api=1&origin=${origin}&destination=${destination}&travelmode=walking`;
+  if (waypoints) url += `&waypoints=${encodeURIComponent(waypoints)}`;
+  return url;
+}
+
+function haversineMeters(lat1, lng1, lat2, lng2) {
+  const R = 6371000;
+  const toRad = d => (d * Math.PI) / 180;
+  const dLat = toRad(lat2 - lat1);
+  const dLng = toRad(lng2 - lng1);
+  const a =
+    Math.sin(dLat / 2) ** 2 +
+    Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLng / 2) ** 2;
+  return 2 * R * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+}
+
+function formatDistance(meters) {
+  if (meters < 1000) return `${Math.round(meters / 10) * 10} m`;
+  return `${(meters / 1000).toFixed(1).replace('.', ',')} km`;
+}

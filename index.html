@@ -3,168 +3,24 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Milano Roadmap Interattiva · 3–6 Gennaio 2027</title>
+  <title>Itinerario · Milano 3–6 Gennaio 2027</title>
 
-  <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
       darkMode: 'class',
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Inter', 'sans-serif']
-          }
-        }
-      }
+      theme: { extend: { fontFamily: { sans: ['Inter', 'sans-serif'] } } }
     };
   </script>
 
-  <!-- Inter Font -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-
-  <!-- Leaflet CSS & JS -->
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
-
-  <style>
-    #map {
-      width: 100%;
-      height: 400px;
-      border-radius: 1rem;
-      z-index: 1;
-    }
-    @media (min-width: 1024px) {
-      #map { height: 520px; }
-    }
-    .leaflet-popup-content-wrapper {
-      border-radius: 0.9rem;
-      font-family: 'Inter', sans-serif;
-    }
-    .custom-marker {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      width: 34px;
-      height: 34px;
-      border-radius: 9999px;
-      color: #fff;
-      font-weight: 700;
-      font-size: 13px;
-      border: 2.5px solid #ffffff;
-      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.25);
-    }
-    .no-scrollbar::-webkit-scrollbar { display: none; }
-    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-    .app-panel { display: none; }
-    .app-panel.active { display: block; animation: fadeUp 0.22s ease-out; }
-    @keyframes fadeUp {
-      from { opacity: 0; transform: translateY(6px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-  </style>
+  <link rel="stylesheet" href="css/style.css" />
 </head>
-<body class="bg-stone-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 transition-colors duration-200 antialiased overflow-x-hidden pb-24 md:pb-10">
+<body data-page="itinerario" class="bg-stone-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 transition-colors duration-200 antialiased overflow-x-hidden pb-10">
 
-  <!-- Toast / Message Box (no alert()) -->
-  <div id="toast" class="fixed bottom-20 md:bottom-6 right-4 z-50 hidden max-w-sm rounded-xl bg-slate-900 text-white dark:bg-indigo-600 px-4 py-3 text-sm font-medium shadow-xl"></div>
-
-  <!-- Left Slide-Out Drawer Backdrop -->
-  <div id="drawerBackdrop" class="fixed inset-0 z-50 bg-slate-950/50 backdrop-blur-[2px] opacity-0 pointer-events-none transition-opacity duration-300" aria-hidden="true"></div>
-
-  <!-- Left Slide-Out Navigation Drawer -->
-  <aside id="leftDrawer" class="fixed top-0 left-0 bottom-0 z-50 flex w-72 max-w-[84vw] -translate-x-full flex-col border-r border-stone-200 dark:border-slate-800 bg-white dark:bg-slate-950 shadow-2xl transition-transform duration-300 ease-out" aria-label="Menu di navigazione" aria-hidden="true">
-    <div class="flex items-center justify-between gap-3 border-b border-stone-200 dark:border-slate-800 px-4 py-3.5">
-      <div class="flex items-center gap-2.5 min-w-0">
-        <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 text-xs font-extrabold text-white shadow">MI</div>
-        <div class="min-w-0">
-          <div class="text-sm font-extrabold tracking-tight truncate">Milano 3–6 Gen</div>
-          <div class="text-[11px] text-slate-500 dark:text-slate-400 truncate">Guida di viaggio</div>
-        </div>
-      </div>
-      <button id="menuCloseBtn" type="button" aria-label="Chiudi menu" class="flex h-9 w-9 items-center justify-center rounded-xl border border-stone-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-stone-100 dark:hover:bg-slate-800 transition">
-        ✕
-      </button>
-    </div>
-
-    <nav class="flex-1 overflow-y-auto p-3 space-y-1.5" aria-label="Sezioni">
-      <div class="px-3 pb-1 text-[11px] font-bold uppercase tracking-wider text-slate-400">Sezioni</div>
-      <button type="button" data-panel="itinerario" class="nav-tab-drawer flex w-full items-center gap-3 rounded-xl px-3.5 py-3 text-left text-sm font-bold transition bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400">
-        <span class="text-lg leading-none">🗓️</span>
-        <span>Itinerario &amp; Checklist</span>
-      </button>
-      <button type="button" data-panel="mappa" class="nav-tab-drawer flex w-full items-center gap-3 rounded-xl px-3.5 py-3 text-left text-sm font-semibold transition text-slate-700 dark:text-slate-200 hover:bg-stone-100 dark:hover:bg-slate-900">
-        <span class="text-lg leading-none">🗺️</span>
-        <span>Mappa Interattiva</span>
-      </button>
-      <button type="button" data-panel="chicche" class="nav-tab-drawer flex w-full items-center gap-3 rounded-xl px-3.5 py-3 text-left text-sm font-semibold transition text-slate-700 dark:text-slate-200 hover:bg-stone-100 dark:hover:bg-slate-900">
-        <span class="text-lg leading-none">✨</span>
-        <span>Chicche &amp; Food</span>
-      </button>
-      <button type="button" data-panel="budget" class="nav-tab-drawer flex w-full items-center gap-3 rounded-xl px-3.5 py-3 text-left text-sm font-semibold transition text-slate-700 dark:text-slate-200 hover:bg-stone-100 dark:hover:bg-slate-900">
-        <span class="text-lg leading-none">💶</span>
-        <span>Budget</span>
-      </button>
-      <button type="button" data-panel="gemini" class="nav-tab-drawer flex w-full items-center gap-3 rounded-xl px-3.5 py-3 text-left text-sm font-semibold transition text-slate-700 dark:text-slate-200 hover:bg-stone-100 dark:hover:bg-slate-900">
-        <span class="text-lg leading-none">🤖</span>
-        <span>Prompt per Gemini</span>
-      </button>
-    </nav>
-
-    <div class="border-t border-stone-200 dark:border-slate-800 p-4 space-y-3 text-xs">
-      <div class="rounded-xl bg-stone-100 dark:bg-slate-900 p-3 space-y-1">
-        <div class="font-bold text-slate-800 dark:text-slate-100">🏠 Alloggio Base</div>
-        <div class="text-slate-500 dark:text-slate-400">Corso di Porta Vigentina, 36 · M3 Crocetta</div>
-        <a href="https://www.google.com/maps/search/?api=1&query=Corso+di+Porta+Vigentina+36+Milano" target="_blank" rel="noopener" class="inline-flex items-center gap-1 pt-1 font-bold text-indigo-600 dark:text-indigo-400 hover:underline">
-          Apri su Google Maps ↗
-        </a>
-      </div>
-      <div class="flex items-center justify-between text-slate-500 dark:text-slate-400 px-1">
-        <span>Avanzamento tappe</span>
-        <span id="drawerProgress" class="font-bold text-indigo-600 dark:text-indigo-400">0% tappe</span>
-      </div>
-    </div>
-  </aside>
-
-  <!-- Header -->
-  <header class="sticky top-0 z-30 border-b border-stone-200/80 dark:border-slate-800 bg-white/90 dark:bg-slate-950/90 backdrop-blur">
-    <div class="mx-auto flex max-w-7xl items-center justify-between gap-2.5 px-3 py-3 sm:px-6">
-      <div class="flex items-center gap-2.5 min-w-0">
-        <button id="menuOpenBtn" type="button" aria-label="Apri menu di navigazione" aria-controls="leftDrawer" aria-expanded="false" class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-stone-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 hover:bg-stone-100 dark:hover:bg-slate-800 transition">
-          <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
-          </svg>
-        </button>
-        <div class="hidden sm:flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 text-white font-extrabold shadow-md">MI</div>
-        <div class="min-w-0">
-          <h1 class="text-sm sm:text-lg font-extrabold tracking-tight truncate">Milano 3–6 Gennaio 2027</h1>
-          <p class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 truncate">Crocetta Charme · Corso di Porta Vigentina, 36</p>
-        </div>
-      </div>
-
-      <!-- Desktop Navigation Tabs -->
-      <nav class="hidden lg:flex items-center gap-1 rounded-xl bg-stone-100 dark:bg-slate-900 p-1">
-        <button type="button" data-panel="itinerario" class="nav-tab rounded-lg px-3.5 py-2 text-xs font-bold transition bg-white dark:bg-slate-800 text-indigo-600 dark:text-indigo-400 shadow-sm">🗓️ Itinerario</button>
-        <button type="button" data-panel="mappa" class="nav-tab rounded-lg px-3.5 py-2 text-xs font-bold transition text-slate-600 dark:text-slate-300 hover:text-slate-900">🗺️ Mappa</button>
-        <button type="button" data-panel="chicche" class="nav-tab rounded-lg px-3.5 py-2 text-xs font-bold transition text-slate-600 dark:text-slate-300 hover:text-slate-900">✨ Chicche &amp; Food</button>
-        <button type="button" data-panel="budget" class="nav-tab rounded-lg px-3.5 py-2 text-xs font-bold transition text-slate-600 dark:text-slate-300 hover:text-slate-900">💶 Budget</button>
-        <button type="button" data-panel="gemini" class="nav-tab rounded-lg px-3.5 py-2 text-xs font-bold transition text-slate-600 dark:text-slate-300 hover:text-slate-900">🤖 Gemini</button>
-      </nav>
-
-      <div class="flex items-center gap-2 shrink-0">
-        <a href="https://www.google.com/maps/search/?api=1&query=Corso+di+Porta+Vigentina+36+Milano" target="_blank" rel="noopener" class="hidden sm:inline-flex items-center gap-1.5 rounded-xl border border-stone-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-xs font-semibold hover:bg-stone-100 dark:hover:bg-slate-800 transition">
-          📍 Alloggio
-        </a>
-        <button id="themeToggle" type="button" aria-label="Cambia tema" class="flex h-10 w-10 items-center justify-center rounded-xl border border-stone-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 hover:bg-stone-100 dark:hover:bg-slate-800 transition">
-          <span id="themeIcon">🌙</span>
-        </button>
-      </div>
-    </div>
-  </header>
-
-  <main class="mx-auto max-w-7xl space-y-6 px-4 py-5 sm:px-6">
+  <main class="page-enter mx-auto max-w-7xl space-y-6 px-4 py-5 sm:px-6">
 
     <!-- Hero Summary -->
     <section class="rounded-3xl border border-indigo-500/20 bg-gradient-to-br from-slate-900 via-indigo-900 to-violet-800 p-5 sm:p-7 text-white shadow-xl">
@@ -180,12 +36,12 @@
             Arrivo <strong>dom 3 gennaio ore 13:41</strong>, tre giorni tra cortili segreti, cripte, case-museo, forni storici e trattorie popolari, con partenza <strong>la mattina presto di mer 6 gennaio</strong>.
           </p>
           <div class="flex flex-wrap gap-2 pt-1">
-            <a id="heroAlloggioBtn" href="https://www.google.com/maps/search/?api=1&query=Corso+di+Porta+Vigentina+36+Milano" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 rounded-xl bg-white text-slate-900 px-3.5 py-2 text-xs font-bold shadow hover:bg-indigo-50 transition">
+            <a href="https://www.google.com/maps/search/?api=1&query=Corso+di+Porta+Vigentina+36+Milano" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 rounded-xl bg-white text-slate-900 px-3.5 py-2 text-xs font-bold shadow hover:bg-indigo-50 transition">
               📍 Apri alloggio su Google Maps
             </a>
-            <button type="button" data-jump="chicche" class="quick-jump inline-flex items-center gap-1.5 rounded-xl bg-white/15 hover:bg-white/25 px-3.5 py-2 text-xs font-semibold backdrop-blur transition">
+            <a href="chicche.html" class="inline-flex items-center gap-1.5 rounded-xl bg-white/15 hover:bg-white/25 px-3.5 py-2 text-xs font-semibold backdrop-blur transition">
               ✨ Esplora le chicche
-            </button>
+            </a>
           </div>
         </div>
         <div class="grid grid-cols-2 gap-2.5 rounded-2xl bg-white/10 p-3.5 backdrop-blur text-xs">
@@ -209,8 +65,11 @@
       </div>
     </section>
 
-    <!-- 1. Daily Itinerary Tabs + Checklist -->
-    <section id="panel-itinerario" class="app-panel active rounded-2xl border border-stone-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 sm:p-6 shadow-sm space-y-5">
+    <!-- Prossima Tappa (Qui e Ora) -->
+    <section id="nextStopCard" class="rounded-2xl border border-indigo-200 dark:border-indigo-900/60 bg-indigo-50/70 dark:bg-indigo-950/30 p-4 sm:p-5 shadow-sm"></section>
+
+    <!-- Daily Itinerary Tabs + Checklist -->
+    <section class="rounded-2xl border border-stone-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 sm:p-6 shadow-sm space-y-5">
       <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h3 class="text-lg sm:text-xl font-extrabold">Itinerario Giornaliero &amp; Checklist</h3>
@@ -243,378 +102,86 @@
       <div id="dayContent" class="space-y-4"></div>
     </section>
 
-    <!-- 2. Interactive Map Section -->
-    <section id="panel-mappa" class="app-panel rounded-2xl border border-stone-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 sm:p-6 shadow-sm space-y-4">
-      <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h3 class="text-lg sm:text-xl font-extrabold">Mappa Interattiva &amp; Percorsi</h3>
-          <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">Filtra per giorno o layer e apri ogni tappa su Google Maps.</p>
-        </div>
-        <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1" id="mapDayFilters">
-          <button data-day="all" class="map-day-btn shrink-0 rounded-xl bg-indigo-600 text-white px-3 py-2 text-xs font-semibold">Tutti</button>
-          <button data-day="1" class="map-day-btn shrink-0 rounded-xl bg-stone-100 dark:bg-slate-800 px-3 py-2 text-xs font-semibold">Dom 3/1</button>
-          <button data-day="2" class="map-day-btn shrink-0 rounded-xl bg-stone-100 dark:bg-slate-800 px-3 py-2 text-xs font-semibold">Lun 4/1</button>
-          <button data-day="3" class="map-day-btn shrink-0 rounded-xl bg-stone-100 dark:bg-slate-800 px-3 py-2 text-xs font-semibold">Mar 5/1</button>
-          <button data-day="4" class="map-day-btn shrink-0 rounded-xl bg-stone-100 dark:bg-slate-800 px-3 py-2 text-xs font-semibold">Mer 6/1</button>
-        </div>
-      </div>
-
-      <div class="flex flex-wrap items-center gap-2 text-xs">
-        <span class="font-semibold text-slate-500 dark:text-slate-400 mr-1">Layer:</span>
-        <label class="inline-flex items-center gap-1.5 rounded-lg border border-stone-200 dark:border-slate-700 px-2.5 py-1.5 cursor-pointer">
-          <input type="checkbox" class="layer-toggle accent-indigo-600" value="base" checked /> 🏠 Alloggio
-        </label>
-        <label class="inline-flex items-center gap-1.5 rounded-lg border border-stone-200 dark:border-slate-700 px-2.5 py-1.5 cursor-pointer">
-          <input type="checkbox" class="layer-toggle accent-indigo-600" value="sight" checked /> ✨ Da visitare
-        </label>
-        <label class="inline-flex items-center gap-1.5 rounded-lg border border-stone-200 dark:border-slate-700 px-2.5 py-1.5 cursor-pointer">
-          <input type="checkbox" class="layer-toggle accent-indigo-600" value="food" checked /> 🍴 Food
-        </label>
-        <label class="inline-flex items-center gap-1.5 rounded-lg border border-stone-200 dark:border-slate-700 px-2.5 py-1.5 cursor-pointer">
-          <input type="checkbox" class="layer-toggle accent-indigo-600" value="route" checked /> 🧭 Percorsi
-        </label>
-      </div>
-
-      <div id="map"></div>
-    </section>
-
-    <!-- 3. Hidden Gems (Sights + Cheap Food) Directory -->
-    <section id="panel-chicche" class="app-panel rounded-2xl border border-stone-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 sm:p-6 shadow-sm space-y-5">
-      <div class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <h3 class="text-lg sm:text-xl font-extrabold">Chicche Nascoste (Da Visitare &amp; Food)</h3>
-          <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">Luoghi insoliti, chiese segrete, quartieri arcobaleno, forni storici e trattorie popolari.</p>
-        </div>
-        <div class="relative w-full sm:w-64">
-          <input id="searchChicche" type="search" placeholder="Cerca nome o zona..." class="w-full rounded-xl border border-stone-200 dark:border-slate-700 bg-stone-50 dark:bg-slate-800 pl-9 pr-3 py-2 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500" />
-          <span class="pointer-events-none absolute left-3 top-2 text-xs opacity-60">🔍</span>
-        </div>
-      </div>
-
-      <!-- Filtri rapidi a chip -->
-      <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1" id="quickFilterChips">
-        <button type="button" data-chip="all" class="chip-btn shrink-0 rounded-full bg-indigo-600 text-white px-3.5 py-1.5 text-xs font-bold shadow-sm">Tutto</button>
-        <button type="button" data-chip="sight" class="chip-btn shrink-0 rounded-full bg-stone-100 dark:bg-slate-800 px-3.5 py-1.5 text-xs font-semibold">✨ Da visitare</button>
-        <button type="button" data-chip="colazione" class="chip-btn shrink-0 rounded-full bg-stone-100 dark:bg-slate-800 px-3.5 py-1.5 text-xs font-semibold">🥐 Colazione</button>
-        <button type="button" data-chip="pranzo" class="chip-btn shrink-0 rounded-full bg-stone-100 dark:bg-slate-800 px-3.5 py-1.5 text-xs font-semibold">🥪 Pranzo</button>
-        <button type="button" data-chip="cena" class="chip-btn shrink-0 rounded-full bg-stone-100 dark:bg-slate-800 px-3.5 py-1.5 text-xs font-semibold">🍝 Cena</button>
-        <button type="button" data-chip="free" class="chip-btn shrink-0 rounded-full bg-stone-100 dark:bg-slate-800 px-3.5 py-1.5 text-xs font-semibold">🆓 Gratis</button>
-        <button type="button" data-chip="low" class="chip-btn shrink-0 rounded-full bg-stone-100 dark:bg-slate-800 px-3.5 py-1.5 text-xs font-semibold">💶 Low-cost</button>
-      </div>
-
-      <div id="directoryGrid" class="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3"></div>
-    </section>
-
-    <!-- 4. Interactive Budget Calculator -->
-    <section id="panel-budget" class="app-panel rounded-2xl border border-stone-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 sm:p-6 shadow-sm space-y-5">
-      <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h3 class="text-lg sm:text-xl font-extrabold">Budget &amp; Costi Stimati</h3>
-          <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">Personalizza le quantità e i prezzi: tutto si salva automaticamente nel browser.</p>
-        </div>
-        <button id="copyBudgetBtn" type="button" class="self-start sm:self-auto rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white px-3.5 py-2 text-xs font-bold shadow-sm transition">
-          📋 Copia riepilogo
-        </button>
-      </div>
-      <div id="budgetList" class="space-y-3"></div>
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 rounded-2xl bg-stone-100 dark:bg-slate-800 p-4">
-        <span class="text-sm font-semibold text-slate-600 dark:text-slate-300">Totale stimato viaggio</span>
-        <span id="budgetTotal" class="text-2xl font-extrabold text-indigo-600 dark:text-indigo-400">€0,00</span>
-      </div>
-    </section>
-
-    <!-- 5. Gemini Quick Context Prompt -->
-    <section id="panel-gemini" class="app-panel rounded-2xl border border-stone-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 sm:p-6 shadow-sm space-y-5">
+    <!-- Note & Biglietti al volo + Condividi stato -->
+    <section class="rounded-2xl border border-stone-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 sm:p-6 shadow-sm space-y-4">
       <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h3 class="text-lg sm:text-xl font-extrabold">🤖 Prompt Rapido per Gemini</h3>
-          <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">Contesto sintetico e preciso del viaggio da copiare o condividere al volo con Gemini in caso di imprevisti o consigli in diretta.</p>
+          <h3 class="text-base sm:text-lg font-extrabold">📝 Note &amp; Biglietti al volo</h3>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Codici treno, check-in alloggio, orari ATM: salvati solo sul tuo telefono.</p>
         </div>
-        <button id="resetGeminiBtn" type="button" class="self-start sm:self-auto rounded-xl border border-stone-200 dark:border-slate-700 px-3 py-2 text-xs font-semibold hover:bg-stone-100 dark:hover:bg-slate-800 transition">
-          ↺ Ripristina prompt
+        <button id="shareStateBtn" type="button" class="self-start sm:self-auto rounded-xl border border-stone-200 dark:border-slate-700 bg-stone-100 dark:bg-slate-800 hover:bg-stone-200 dark:hover:bg-slate-700 px-3.5 py-2 text-xs font-bold transition">
+          📤 Condividi stato (WhatsApp)
         </button>
       </div>
-
-      <!-- Chip rapidi per adattare la richiesta finale -->
-      <div class="space-y-2">
-        <div class="text-xs font-semibold text-slate-500 dark:text-slate-400">Adatta la richiesta finale (opzionale):</div>
-        <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1" id="geminiPresetChips">
-          <button type="button" data-gemini-preset="generic" class="gemini-preset-btn shrink-0 rounded-full bg-indigo-600 text-white px-3.5 py-1.5 text-xs font-bold shadow-sm">💬 Generico</button>
-          <button type="button" data-gemini-preset="rain" class="gemini-preset-btn shrink-0 rounded-full bg-stone-100 dark:bg-slate-800 px-3.5 py-1.5 text-xs font-semibold">🌧️ Piano pioggia</button>
-          <button type="button" data-gemini-preset="food" class="gemini-preset-btn shrink-0 rounded-full bg-stone-100 dark:bg-slate-800 px-3.5 py-1.5 text-xs font-semibold">🍝 Dove mangiare</button>
-          <button type="button" data-gemini-preset="transit" class="gemini-preset-btn shrink-0 rounded-full bg-stone-100 dark:bg-slate-800 px-3.5 py-1.5 text-xs font-semibold">🚇 Mezzi &amp; orari</button>
-          <button type="button" data-gemini-preset="open" class="gemini-preset-btn shrink-0 rounded-full bg-stone-100 dark:bg-slate-800 px-3.5 py-1.5 text-xs font-semibold">🏛️ Cosa è aperto</button>
-        </div>
-      </div>
-
-      <div class="space-y-2">
-        <label for="geminiPromptText" class="sr-only">Testo del prompt per Gemini</label>
-        <textarea id="geminiPromptText" rows="13" class="w-full rounded-2xl border border-stone-200 dark:border-slate-700 bg-stone-50 dark:bg-slate-950 p-3.5 text-xs sm:text-sm leading-relaxed text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
-        <p class="text-[11px] text-slate-500 dark:text-slate-400">Puoi modificare il testo prima di copiarlo o condividerlo. Include date, orari, alloggio, trasporti, stile e tappe principali.</p>
-      </div>
-
-      <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-        <button id="copyGeminiBtn" type="button" class="flex items-center justify-center gap-2 rounded-xl border border-stone-200 dark:border-slate-700 bg-stone-100 dark:bg-slate-800 hover:bg-stone-200 dark:hover:bg-slate-700 px-4 py-3 text-sm font-bold transition">
-          📋 Copia prompt
-        </button>
-        <button id="shareGeminiBtn" type="button" class="sm:col-span-2 flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 text-white px-4 py-3 text-sm font-bold shadow-md transition">
-          ✨ Condividi a Gemini
-        </button>
-      </div>
-      <div class="flex items-center justify-between gap-2 rounded-xl bg-indigo-50/70 dark:bg-indigo-950/40 border border-indigo-200/60 dark:border-indigo-800/50 px-3.5 py-2.5 text-xs text-indigo-950 dark:text-indigo-200">
-        <span>Vuoi aprire subito Gemini nel browser?</span>
-        <button id="openGeminiWebBtn" type="button" class="shrink-0 font-bold text-indigo-600 dark:text-indigo-400 hover:underline">
-          Copia &amp; Apri Gemini ↗
-        </button>
-      </div>
+      <textarea id="quickNotesInput" rows="4" placeholder="Es. Treno andata 11:10 carrozza 4 · Codice portone Crocetta Charme: ..." class="w-full rounded-xl border border-stone-200 dark:border-slate-700 bg-stone-50 dark:bg-slate-950 p-3 text-xs sm:text-sm leading-relaxed focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
     </section>
 
   </main>
 
-  <!-- Mobile Bottom Navigation Bar -->
-  <nav class="lg:hidden fixed bottom-0 left-0 right-0 z-40 border-t border-stone-200 dark:border-slate-800 bg-white/95 dark:bg-slate-950/95 backdrop-blur px-1.5 py-1.5">
-    <div class="grid grid-cols-5 gap-1">
-      <button type="button" data-panel="itinerario" class="nav-tab-mobile flex flex-col items-center gap-0.5 rounded-xl py-1.5 text-[10px] sm:text-[11px] font-bold text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-950/60">
-        <span class="text-base leading-none">🗓️</span>
-        <span>Itinerario</span>
-      </button>
-      <button type="button" data-panel="mappa" class="nav-tab-mobile flex flex-col items-center gap-0.5 rounded-xl py-1.5 text-[10px] sm:text-[11px] font-semibold text-slate-500 dark:text-slate-400">
-        <span class="text-base leading-none">🗺️</span>
-        <span>Mappa</span>
-      </button>
-      <button type="button" data-panel="chicche" class="nav-tab-mobile flex flex-col items-center gap-0.5 rounded-xl py-1.5 text-[10px] sm:text-[11px] font-semibold text-slate-500 dark:text-slate-400">
-        <span class="text-base leading-none">✨</span>
-        <span>Chicche</span>
-      </button>
-      <button type="button" data-panel="budget" class="nav-tab-mobile flex flex-col items-center gap-0.5 rounded-xl py-1.5 text-[10px] sm:text-[11px] font-semibold text-slate-500 dark:text-slate-400">
-        <span class="text-base leading-none">💶</span>
-        <span>Budget</span>
-      </button>
-      <button type="button" data-panel="gemini" class="nav-tab-mobile flex flex-col items-center gap-0.5 rounded-xl py-1.5 text-[10px] sm:text-[11px] font-semibold text-slate-500 dark:text-slate-400">
-        <span class="text-base leading-none">🤖</span>
-        <span>Gemini</span>
-      </button>
-    </div>
-  </nav>
-
-  <footer class="hidden md:block border-t border-stone-200 dark:border-slate-800 py-6 text-center text-xs text-slate-500 dark:text-slate-400">
-    Roadmap Milano 3–6 Gennaio 2027 · Dati salvati in locale (localStorage) · Verifica sempre orari festivi prima di partire.
-  </footer>
-
+  <script src="js/data.js"></script>
+  <script src="js/layout.js"></script>
   <script>
-    // --- DATI ---
-    const BASE_STAY = {
-      id: 'base',
-      name: 'Crocetta Charme 2broom with Terrace',
-      address: 'Corso di Porta Vigentina, 36, Milano',
-      lat: 45.4566,
-      lng: 9.1986,
-      cat: 'base',
-      day: 0,
-      label: '🏠',
-      color: '#4f46e5',
-      priceTag: 'Base',
-      note: 'Check-in self-service (verifica orario con host). Metro M3 Crocetta a 2 min a piedi.'
-    };
-
-    const PLACES = [
-      // Giorno 1 (Dom 3 gen)
-      { id: 'd1-1', day: 1, order: 1, cat: 'sight', kind: 'sight', priceKey: 'free', name: 'Rotonda della Besana', address: 'Via Enrico Besana, 12, Milano', lat: 45.4616, lng: 9.2054, priceTag: 'Gratis', time: '14:35', move: '8 min a piedi da Crocetta', desc: 'Ex chiesa barocca con porticato ellittico e giardino nascosto, ottima per sgranchirsi appena arrivati.' },
-      { id: 'd1-2', day: 1, order: 2, cat: 'food', kind: 'pranzo', priceKey: 'low', name: 'Panificio / Gastronomia Porta Romana', address: 'Corso di Porta Romana 72, Milano', lat: 45.4578, lng: 9.1972, priceTag: '€5–€9', time: '15:10', move: '6 min a piedi', desc: 'Focaccia calda, pizzette e tramezzini al volo se il treno ha fatto tardi.' },
-      { id: 'd1-3', day: 1, order: 3, cat: 'sight', kind: 'sight', priceKey: 'free', name: 'Chiostri dell’Università Statale', address: 'Via Festa del Perdono, 7, Milano', lat: 45.4596, lng: 9.1956, priceTag: 'Gratis', time: '15:45', move: '5 min a piedi', desc: 'Cortili rinascimentali monumentali nel cuore del quartiere, spesso tranquilli la domenica.' },
-      { id: 'd1-4', day: 1, order: 4, cat: 'food', kind: 'cena', priceKey: 'mid', name: 'Trattoria de la Trebia', address: 'Via Trebbia, 32, Milano', lat: 45.4535, lng: 9.2082, priceTag: '€15–€22', time: '19:30', move: '12 min a piedi / M3', desc: 'Osteria di quartiere verace e senza fronzoli: pizzoccheri, mondeghili e vino della casa.' },
-
-      // Giorno 2 (Lun 4 gen)
-      { id: 'd2-1', day: 2, order: 1, cat: 'food', kind: 'colazione', priceKey: 'low', name: 'Forno & Caffetteria Vigentina', address: 'Corso di Porta Vigentina, Milano', lat: 45.4558, lng: 9.1995, priceTag: '€3–€6', time: '08:45', move: '2 min da casa', desc: 'Caffè e lievito caldo prima di uscire. Ottima partenza per una giornata a piedi.' },
-      { id: 'd2-2', day: 2, order: 2, cat: 'sight', kind: 'sight', priceKey: 'free', name: 'Cortile di Palazzo Morando & Quadrilatero', address: 'Via Sant’Andrea, 6, Milano', lat: 45.4705, lng: 9.1965, priceTag: 'Gratis', time: '09:45', move: '18 min M3 + piedi', desc: 'I musei civici sono in genere chiusi il lunedì, quindi goditi cortili, passaggi e facciate.' },
-      { id: 'd2-3', day: 2, order: 3, cat: 'food', kind: 'pranzo', priceKey: 'low', name: 'Panzerotti Luini', address: 'Via Santa Radegonda, 16, Milano', lat: 45.4654, lng: 9.1904, priceTag: '€4–€8', time: '12:30', move: '10 min a piedi', desc: 'Classico intramontabile di Milano (al forno o fritti). Meglio evitare l’ora di punta.' },
-      { id: 'd2-4', day: 2, order: 4, cat: 'sight', kind: 'sight', priceKey: 'free', name: 'Cortile d’Onore di Brera & Passaggi', address: 'Via Brera, 28, Milano', lat: 45.4720, lng: 9.1879, priceTag: 'Gratis', time: '14:30', move: '10 min a piedi', desc: 'Passeggiata tra viuzze, botteghe di restauro e cortili (Pinacoteca chiusa il lunedì).' },
-      { id: 'd2-5', day: 2, order: 5, cat: 'food', kind: 'cena', priceKey: 'mid', name: 'Osteria del Trenino (zona Centrale)', address: 'Via San Gregorio, 46, Milano', lat: 45.4785, lng: 9.2022, priceTag: '€15–€22', time: '19:45', move: '15 min M3', desc: 'Cucina casalinga abbondante e prezzi onesti per recuperare dopo una giornata a piedi.' },
-
-      // Giorno 3 (Mar 5 gen)
-      { id: 'd3-1', day: 3, order: 1, cat: 'sight', kind: 'sight', priceKey: 'mid', name: 'Casa Museo Boschi Di Stefano', address: 'Via Giorgio Jan, 15, Milano', lat: 45.4766, lng: 9.2116, priceTag: '€0–€10', time: '10:15', move: '20 min M3 + bus', desc: 'Appartamento-museo del Novecento italiano (aperto mar–dom, ottima alternativa al lunedì).' },
-      { id: 'd3-2', day: 3, order: 2, cat: 'food', kind: 'pranzo', priceKey: 'low', name: 'Mercato Comunale Porta Venezia', address: 'Corso Buenos Aires, Milano', lat: 45.4760, lng: 9.2065, priceTag: '€6–€12', time: '13:00', move: '7 min a piedi', desc: 'Piatti pronti, focacce e formaggi per un pranzo veloce o da portare in terrazza.' },
-      { id: 'd3-3', day: 3, order: 3, cat: 'sight', kind: 'sight', priceKey: 'free', name: 'Vicolo dei Lavandai & Cortili Navigli', address: 'Ripa di Porta Ticinese, Milano', lat: 45.4525, lng: 9.1763, priceTag: 'Gratis', time: '15:30', move: '22 min tram/metro', desc: 'Angolo storico tra i più fotogenici, perfetto nel tardo pomeriggio prima delle luci serali.' },
-      { id: 'd3-4', day: 3, order: 4, cat: 'food', kind: 'cena', priceKey: 'low', name: 'Rosticceria & Trattoria Ticinese', address: 'Corso di Porta Ticinese, Milano', lat: 45.4562, lng: 9.1818, priceTag: '€10–€18', time: '19:30', move: '8 min a piedi', desc: 'Focacce farcite, tranci e piatti popolari lontani dai locali turistici più cari.' },
-
-      // Giorno 4 (Mer 6 gen)
-      { id: 'd4-1', day: 4, order: 1, cat: 'food', kind: 'colazione', priceKey: 'low', name: 'Forno & Caffè Mattutino (Pre-Partenza)', address: 'Corso di Porta Vigentina, 36, Milano', lat: 45.4562, lng: 9.1982, priceTag: '€3–€6', time: '06:30', move: 'Sotto casa', desc: 'Brioche al volo e acqua per il viaggio. Controlla le prime corse M3 Crocetta.' },
-      { id: 'd4-2', day: 4, order: 2, cat: 'sight', kind: 'sight', priceKey: 'free', name: 'Basilica di Sant’Eustorgio (esterno)', address: 'Piazza Sant’Eustorgio, 1, Milano', lat: 45.4547, lng: 9.1806, priceTag: 'Gratis', time: '07:15', move: 'Solo se hai margine', desc: 'Simbolo legato ai Magi e all’Epifania: perfetta tappa veloce o nota per il ritorno.' },
-
-      // Chicche Extra da Visitare (non legate a un orario rigido)
-      { id: 'x-1', day: 1, order: 5, cat: 'sight', kind: 'sight', priceKey: 'free', name: 'Santuario di San Bernardino alle Ossa', address: 'Piazza Santo Stefano, Milano', lat: 45.4628, lng: 9.1955, priceTag: 'Gratis', time: 'Extra', move: '10 min da Crocetta', desc: 'Piccola cappella barocca unica in Italia, decorata con ossa e teschi in geometrie suggestive.' },
-      { id: 'x-2', day: 2, order: 6, cat: 'sight', kind: 'sight', priceKey: 'free', name: 'Chiesa di San Maurizio al Monastero Maggiore', address: 'Corso Magenta, 15, Milano', lat: 45.4656, lng: 9.1792, priceTag: 'Gratis', time: 'Extra', move: '15 min M1/piedi', desc: 'La "Cappella Sistina di Milano": da fuori sobria, dentro completamente affrescata dal Luini.' },
-      { id: 'x-3', day: 3, order: 5, cat: 'sight', kind: 'sight', priceKey: 'free', name: 'Via Lincoln (Quartiere Arcobaleno)', address: 'Via Abramo Lincoln, Milano', lat: 45.4666, lng: 9.2174, priceTag: 'Gratis', time: 'Extra', move: '18 min tram/piedi', desc: 'Stradina silenziosa di villette operaie dipinte in colori pastello con giardinetti fioriti.' },
-      { id: 'x-4', day: 3, order: 6, cat: 'sight', kind: 'sight', priceKey: 'free', name: 'Casa Galimberti (Liberty)', address: 'Via Malpighi, 3, Milano', lat: 45.4754, lng: 9.2059, priceTag: 'Gratis', time: 'Extra', move: 'Vicino Porta Venezia', desc: 'Uno dei capolavori del Liberty milanese con piastrelle in ceramica dipinta a mano.' }
-    ].map(p => ({ ...p, day: Number(p.day) }));
-
-    // --- GOOGLE MAPS HELPERS ---
-    function gmapsPlaceUrl(place) {
-      const query = encodeURIComponent(`${place.name}, ${place.address}`);
-      return `https://www.google.com/maps/search/?api=1&query=${query}`;
-    }
-
-    function gmapsDayRouteUrl(day) {
-      const items = PLACES.filter(p => p.day === day && p.time !== 'Extra').sort((a, b) => a.order - b.order);
-      if (!items.length) return gmapsPlaceUrl(BASE_STAY);
-      const origin = encodeURIComponent(BASE_STAY.address);
-      const destination = encodeURIComponent(`${items[items.length - 1].lat},${items[items.length - 1].lng}`);
-      const waypoints = items.slice(0, -1).map(p => `${p.lat},${p.lng}`).join('|');
-      let url = `https://www.google.com/maps/dir/?api=1&origin=${origin}&destination=${destination}&travelmode=walking`;
-      if (waypoints) url += `&waypoints=${encodeURIComponent(waypoints)}`;
-      return url;
-    }
-
-    // --- LEFT SLIDE-OUT DRAWER ---
-    const leftDrawer = document.getElementById('leftDrawer');
-    const drawerBackdrop = document.getElementById('drawerBackdrop');
-    const menuOpenBtn = document.getElementById('menuOpenBtn');
-    const menuCloseBtn = document.getElementById('menuCloseBtn');
-
-    function openDrawer() {
-      if (!leftDrawer || !drawerBackdrop) return;
-      leftDrawer.classList.remove('-translate-x-full');
-      leftDrawer.setAttribute('aria-hidden', 'false');
-      drawerBackdrop.classList.remove('opacity-0', 'pointer-events-none');
-      drawerBackdrop.classList.add('opacity-100');
-      if (menuOpenBtn) menuOpenBtn.setAttribute('aria-expanded', 'true');
-      document.body.style.overflow = 'hidden';
-    }
-
-    function closeDrawer() {
-      if (!leftDrawer || !drawerBackdrop) return;
-      leftDrawer.classList.add('-translate-x-full');
-      leftDrawer.setAttribute('aria-hidden', 'true');
-      drawerBackdrop.classList.add('opacity-0', 'pointer-events-none');
-      drawerBackdrop.classList.remove('opacity-100');
-      if (menuOpenBtn) menuOpenBtn.setAttribute('aria-expanded', 'false');
-      document.body.style.overflow = '';
-    }
-
-    if (menuOpenBtn) menuOpenBtn.addEventListener('click', openDrawer);
-    if (menuCloseBtn) menuCloseBtn.addEventListener('click', closeDrawer);
-    if (drawerBackdrop) drawerBackdrop.addEventListener('click', closeDrawer);
-    document.addEventListener('keydown', e => {
-      if (e.key === 'Escape') closeDrawer();
-    });
-
-    // Swipe left to close drawer on touch devices
-    let touchStartX = null;
-    if (leftDrawer) {
-      leftDrawer.addEventListener('touchstart', e => {
-        touchStartX = e.touches[0].clientX;
-      }, { passive: true });
-      leftDrawer.addEventListener('touchend', e => {
-        if (touchStartX === null) return;
-        const deltaX = e.changedTouches[0].clientX - touchStartX;
-        if (deltaX < -55) closeDrawer();
-        touchStartX = null;
-      }, { passive: true });
-    }
-
-    // --- NAVIGAZIONE A SCHEDE (DESKTOP + MOBILE + DRAWER) ---
-    function switchPanel(panelName) {
-      document.querySelectorAll('.app-panel').forEach(p => {
-        p.classList.toggle('active', p.id === `panel-${panelName}`);
-      });
-
-      document.querySelectorAll('.nav-tab').forEach(btn => {
-        const active = btn.dataset.panel === panelName;
-        btn.className = active
-          ? 'nav-tab rounded-lg px-3.5 py-2 text-xs font-bold transition bg-white dark:bg-slate-800 text-indigo-600 dark:text-indigo-400 shadow-sm'
-          : 'nav-tab rounded-lg px-3.5 py-2 text-xs font-bold transition text-slate-600 dark:text-slate-300 hover:text-slate-900';
-      });
-
-      document.querySelectorAll('.nav-tab-mobile').forEach(btn => {
-        const active = btn.dataset.panel === panelName;
-        btn.className = active
-          ? 'nav-tab-mobile flex flex-col items-center gap-0.5 rounded-xl py-1.5 text-[10px] sm:text-[11px] font-bold text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-950/60'
-          : 'nav-tab-mobile flex flex-col items-center gap-0.5 rounded-xl py-1.5 text-[10px] sm:text-[11px] font-semibold text-slate-500 dark:text-slate-400';
-      });
-
-      document.querySelectorAll('.nav-tab-drawer').forEach(btn => {
-        const active = btn.dataset.panel === panelName;
-        btn.className = active
-          ? 'nav-tab-drawer flex w-full items-center gap-3 rounded-xl px-3.5 py-3 text-left text-sm font-bold transition bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400'
-          : 'nav-tab-drawer flex w-full items-center gap-3 rounded-xl px-3.5 py-3 text-left text-sm font-semibold transition text-slate-700 dark:text-slate-200 hover:bg-stone-100 dark:hover:bg-slate-900';
-      });
-
-      closeDrawer();
-
-      if (panelName === 'mappa') {
-        setTimeout(() => map.invalidateSize(), 120);
+    function detectInitialDay() {
+      const now = new Date();
+      if (now.getFullYear() === 2027 && now.getMonth() === 0) {
+        const d = now.getDate();
+        if (d >= 3 && d <= 6) return d - 2;
       }
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return 1;
     }
 
-    document.querySelectorAll('.nav-tab, .nav-tab-mobile, .nav-tab-drawer').forEach(btn => {
-      btn.addEventListener('click', () => switchPanel(btn.dataset.panel));
-    });
+    let doneIds = getDoneIds();
+    let activeDayTab = detectInitialDay();
 
-    document.querySelectorAll('.quick-jump').forEach(btn => {
-      btn.addEventListener('click', () => switchPanel(btn.dataset.jump));
-    });
+    function renderNextStop() {
+      const card = document.getElementById('nextStopCard');
+      if (!card) return;
+      const dayItems = PLACES
+        .filter(p => p.day === activeDayTab && p.time !== 'Extra')
+        .sort((a, b) => a.order - b.order);
+      const next = dayItems.find(p => !doneIds.includes(p.id));
 
-    const STORAGE_KEYS = {
-      done: 'mi2027_done',
-      budget: 'mi2027_budget',
-      theme: 'mi2027_theme'
-    };
+      if (!next) {
+        card.innerHTML = `
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <div class="text-[11px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">📍 Qui e Ora · Giorno ${activeDayTab}</div>
+              <div class="text-sm sm:text-base font-extrabold mt-0.5">Tutte le tappe del Giorno ${activeDayTab} completate! 🎉</div>
+            </div>
+            <a href="chicche.html" class="self-start sm:self-auto rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white px-3.5 py-2 text-xs font-bold shadow-sm transition">
+              ✨ Vedi chicche extra
+            </a>
+          </div>
+        `;
+        return;
+      }
 
-    const DAY_META = {
-      1: { title: 'Dom 3 Gen · Arrivo & Quadronno', color: '#4f46e5', alert: 'Arrivo alle 13:41. Check-in rapido e passeggiata leggera vicino a Crocetta.' },
-      2: { title: 'Lun 4 Gen · Cortili & Brera Slow', color: '#059669', alert: 'Nota: molti musei civici sono chiusi il lunedì. Ottimo giorno per cortili e chiese.' },
-      3: { title: 'Mar 5 Gen · Case-Museo & Navigli', color: '#d97706', alert: 'Musei aperti! Perfetto per Casa Boschi Di Stefano e tramonto ai Navigli.' },
-      4: { title: 'Mer 6 Gen · Epifania & Partenza', color: '#e11d48', alert: 'Partenza mattina presto. Verifica gli orari festivi ATM per la linea M3.' }
-    };
+      card.innerHTML = `
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="space-y-1 min-w-0">
+            <div class="text-[11px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">📍 Prossima tappa · ${next.time} (${next.move})</div>
+            <h3 class="text-base sm:text-lg font-extrabold truncate">${next.name}</h3>
+            <p class="text-xs text-slate-600 dark:text-slate-300 truncate">${next.address} · <strong>${next.priceTag}</strong></p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 shrink-0">
+            <a href="${gmapsPlaceUrl(next)}" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white px-3.5 py-2 text-xs font-bold shadow-sm transition">
+              🧭 Portami lì ↗
+            </a>
+            <button id="markNextDoneBtn" type="button" data-id="${next.id}" class="inline-flex items-center gap-1.5 rounded-xl border border-indigo-200 dark:border-indigo-700 bg-white dark:bg-slate-900 px-3.5 py-2 text-xs font-bold text-indigo-700 dark:text-indigo-300 hover:bg-indigo-100 dark:hover:bg-slate-800 transition">
+              ✓ Segna fatta
+            </button>
+          </div>
+        </div>
+      `;
 
-    const DEFAULT_BUDGET = [
-      { id: 'atm', label: 'Abbonamento ATM 3 giorni (o biglietti singoli)', qty: 2, unit: 15.5 },
-      { id: 'colazioni', label: 'Colazioni in forno/caffetteria', qty: 6, unit: 4.5 },
-      { id: 'pranzi', label: 'Pranzi low-cost (focacce, Luini, mercati)', qty: 6, unit: 8.5 },
-      { id: 'cene', label: 'Cene in trattorie/osterie veraci', qty: 6, unit: 18.0 },
-      { id: 'extra', label: 'Extra / ingressi / caffè', qty: 1, unit: 20.0 }
-    ];
-
-    let doneIds = JSON.parse(localStorage.getItem(STORAGE_KEYS.done) || '[]');
-    let budgetItems = JSON.parse(localStorage.getItem(STORAGE_KEYS.budget) || 'null') || DEFAULT_BUDGET;
-    let activeDayTab = 1;
-    let mapDayFilter = 'all';
-    let activeChip = 'all';
-
-    const map = L.map('map').setView([BASE_STAY.lat, BASE_STAY.lng], 13);
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      attribution: '&copy; OpenStreetMap contributors'
-    }).addTo(map);
-    const markersGroup = L.layerGroup().addTo(map);
-    const routesGroup = L.layerGroup().addTo(map);
-
-    function createPinIcon(label, color) {
-      return L.divIcon({
-        className: '',
-        html: `<div class="custom-marker" style="background:${color}">${label}</div>`,
-        iconSize: [34, 34],
-        iconAnchor: [17, 17],
-        popupAnchor: [0, -16]
+      document.getElementById('markNextDoneBtn')?.addEventListener('click', () => {
+        if (!doneIds.includes(next.id)) doneIds.push(next.id);
+        localStorage.setItem(STORAGE_KEYS.done, JSON.stringify(doneIds));
+        updateProgressSummary();
+        renderNextStop();
+        renderDayTab();
+        showToast(`Completata: ${next.name}`);
       });
-    }
-
-    function updateProgressSummary() {
-      const mainItems = PLACES.filter(p => p.time !== 'Extra');
-      const pct = mainItems.length ? Math.round((doneIds.length / mainItems.length) * 100) : 0;
-      const el = document.getElementById('progressSummary');
-      if (el) el.textContent = `${pct}% tappe`;
-      const drawerEl = document.getElementById('drawerProgress');
-      if (drawerEl) drawerEl.textContent = `${pct}% tappe`;
-    }
-
-    function showToast(msg) {
-      const toast = document.getElementById('toast');
-      if (!toast) return;
-      toast.textContent = msg;
-      toast.classList.remove('hidden');
-      clearTimeout(showToast._t);
-      showToast._t = setTimeout(() => toast.classList.add('hidden'), 2600);
     }
 
     function renderDayTab() {
@@ -656,6 +223,7 @@
                   <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300">${p.desc}</p>
                   <div class="pt-1 flex items-center gap-3 text-xs">
                     <a href="${gmapsPlaceUrl(p)}" target="_blank" rel="noopener" class="font-semibold text-indigo-600 dark:text-indigo-400 hover:underline">Apri su Google Maps ↗</a>
+                    <a href="mappa.html?focus=${p.id}" class="font-semibold text-slate-500 dark:text-slate-400 hover:underline">Vedi in mappa</a>
                   </div>
                 </div>
               </div>
@@ -671,366 +239,44 @@
           if (!cb.checked) doneIds = doneIds.filter(x => x !== id);
           localStorage.setItem(STORAGE_KEYS.done, JSON.stringify(doneIds));
           updateProgressSummary();
+          renderNextStop();
           renderDayTab();
         });
       });
     }
 
-    function renderMap() {
-      markersGroup.clearLayers();
-      routesGroup.clearLayers();
-
-      const activeLayers = Array.from(document.querySelectorAll('.layer-toggle:checked')).map(i => i.value);
-
-      if (activeLayers.includes('base')) {
-        const baseMarker = L.marker([BASE_STAY.lat, BASE_STAY.lng], {
-          icon: createPinIcon(BASE_STAY.label, BASE_STAY.color)
-        }).bindPopup(`
-          <div class="space-y-1.5">
-            <div class="font-bold text-sm">${BASE_STAY.name}</div>
-            <div class="text-xs text-slate-600">${BASE_STAY.address}</div>
-            <p class="text-xs">${BASE_STAY.note}</p>
-            <a href="${gmapsPlaceUrl(BASE_STAY)}" target="_blank" rel="noopener" class="inline-block rounded-lg bg-indigo-600 text-white px-2.5 py-1 text-[11px] font-bold">Apri su Google Maps ↗</a>
-          </div>
-        `);
-        markersGroup.addLayer(baseMarker);
-      }
-
-      const filtered = PLACES.filter(p => mapDayFilter === 'all' || p.day === Number(mapDayFilter));
-      const bounds = [[BASE_STAY.lat, BASE_STAY.lng]];
-
-      filtered.forEach(p => {
-        if (!activeLayers.includes(p.cat)) return;
-        const color = DAY_META[p.day]?.color || '#6366f1';
-        const badge = p.time === 'Extra' ? '★' : (p.cat === 'food' ? '🍴' : p.order);
-        const marker = L.marker([p.lat, p.lng], {
-          icon: createPinIcon(badge, color)
-        }).bindPopup(`
-          <div class="space-y-1.5">
-            <div class="text-[11px] font-semibold uppercase text-indigo-600">Giorno ${p.day} · ${p.time}</div>
-            <div class="font-bold text-sm">${p.name}</div>
-            <div class="text-xs text-slate-600">${p.address} · <strong>${p.priceTag}</strong></div>
-            <p class="text-xs">${p.desc}</p>
-            <a href="${gmapsPlaceUrl(p)}" target="_blank" rel="noopener" class="inline-block rounded-lg bg-indigo-600 text-white px-2.5 py-1 text-[11px] font-bold">Google Maps ↗</a>
-          </div>
-        `);
-        markersGroup.addLayer(marker);
-        bounds.push([p.lat, p.lng]);
-      });
-
-      if (activeLayers.includes('route')) {
-        const daysToDraw = mapDayFilter === 'all' ? [1, 2, 3, 4] : [Number(mapDayFilter)];
-        daysToDraw.forEach(day => {
-          const pts = PLACES
-            .filter(p => p.day === day && p.time !== 'Extra')
-            .sort((a, b) => a.order - b.order)
-            .map(p => [p.lat, p.lng]);
-          if (pts.length) {
-            const line = L.polyline([[BASE_STAY.lat, BASE_STAY.lng], ...pts], {
-              color: DAY_META[day]?.color || '#4f46e5',
-              weight: 3,
-              opacity: 0.75,
-              dashArray: '6, 8'
-            });
-            routesGroup.addLayer(line);
-          }
-        });
-      }
-
-      if (bounds.length > 1) {
-        map.fitBounds(bounds, { padding: [30, 30] });
-      }
-    }
-
-    function renderBudget() {
-      const list = document.getElementById('budgetList');
-      if (!list) return;
-      let total = 0;
-
-      list.innerHTML = budgetItems.map(item => {
-        const sub = item.qty * item.unit;
-        total += sub;
-        return `
-          <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 items-center rounded-xl border border-stone-200 dark:border-slate-800 p-3">
-            <div class="sm:col-span-6 text-sm font-semibold">${item.label}</div>
-            <div class="sm:col-span-2 flex items-center gap-1.5 text-xs">
-              <span class="text-slate-400">Qtà</span>
-              <input type="number" min="0" step="1" data-budget-id="${item.id}" data-field="qty" value="${item.qty}" class="budget-input w-full rounded-lg border border-stone-200 dark:border-slate-700 bg-stone-50 dark:bg-slate-800 px-2 py-1 text-xs font-bold" />
-            </div>
-            <div class="sm:col-span-2 flex items-center gap-1.5 text-xs">
-              <span class="text-slate-400">€</span>
-              <input type="number" min="0" step="0.5" data-budget-id="${item.id}" data-field="unit" value="${item.unit}" class="budget-input w-full rounded-lg border border-stone-200 dark:border-slate-700 bg-stone-50 dark:bg-slate-800 px-2 py-1 text-xs font-bold" />
-            </div>
-            <div class="sm:col-span-2 text-right font-bold text-sm">€${sub.toFixed(2).replace('.', ',')}</div>
-          </div>
-        `;
-      }).join('');
-
-      document.getElementById('budgetTotal').textContent = `€${total.toFixed(2).replace('.', ',')}`;
-
-      list.querySelectorAll('.budget-input').forEach(inp => {
-        inp.addEventListener('input', () => {
-          const id = inp.dataset.budgetId;
-          const field = inp.dataset.field;
-          const target = budgetItems.find(x => x.id === id);
-          if (target) {
-            target[field] = Math.max(0, parseFloat(inp.value) || 0);
-            localStorage.setItem(STORAGE_KEYS.budget, JSON.stringify(budgetItems));
-            renderBudget();
-          }
-        });
-      });
-    }
-<!-- ... existing code ... -->
-    // --- DIRECTORY CHICCHE & FOOD ---
-    const KIND_LABELS = {
-      sight: '✨ Da visitare',
-      colazione: '🥐 Colazione',
-      pranzo: '🥪 Pranzo',
-      cena: '🍝 Cena'
-    };
-
-    function renderDirectory() {
-      const q = (document.getElementById('searchChicche')?.value || '').trim().toLowerCase();
-
-      const list = PLACES.filter(p => {
-        const matchChip =
-          activeChip === 'all' ||
-          (activeChip === 'free' && p.priceKey === 'free') ||
-          (activeChip === 'low' && p.priceKey === 'low') ||
-          p.kind === activeChip;
-        const matchText = !q || `${p.name} ${p.address} ${p.desc}`.toLowerCase().includes(q);
-        return matchChip && matchText;
-      });
-
-      const grid = document.getElementById('directoryGrid');
-
-      if (!list.length) {
-        grid.innerHTML = `<div class="col-span-full rounded-xl border border-dashed border-stone-300 dark:border-slate-700 p-8 text-center text-sm text-slate-500">Nessun risultato con questi filtri.</div>`;
-        return;
-      }
-
-      grid.innerHTML = list.map(p => `
-        <article class="rounded-2xl border border-stone-200 dark:border-slate-800 p-4 flex flex-col justify-between gap-3 hover:shadow-md transition">
-          <div class="space-y-1.5">
-            <div class="flex items-center justify-between gap-2 text-xs">
-              <span class="rounded-full bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 px-2.5 py-0.5 font-semibold">${KIND_LABELS[p.kind] || p.kind}</span>
-              <span class="font-bold text-slate-700 dark:text-slate-200">${p.priceTag}</span>
-            </div>
-            <h4 class="font-bold text-base leading-snug">${p.name}</h4>
-            <p class="text-xs text-slate-500 dark:text-slate-400">📍 ${p.address}</p>
-            <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300">${p.desc}</p>
-          </div>
-          <div class="flex items-center justify-between gap-2 pt-3 border-t border-stone-100 dark:border-slate-800 text-xs">
-            <span class="text-slate-400">${p.time === 'Extra' ? 'Chicca extra' : `Giorno ${p.day} · ${p.time}`}</span>
-            <div class="flex items-center gap-2">
-              <button type="button" data-dir-focus="${p.id}" class="dir-focus font-semibold text-slate-600 dark:text-slate-300 hover:underline">Mappa</button>
-              <a href="${gmapsPlaceUrl(p)}" target="_blank" rel="noopener" class="rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white px-2.5 py-1 font-semibold transition">Google Maps ↗</a>
-            </div>
-          </div>
-        </article>
-      `).join('');
-
-      grid.querySelectorAll('.dir-focus').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const p = PLACES.find(x => x.id === btn.dataset.dirFocus);
-          if (!p) return;
-          switchPanel('mappa');
-          setTimeout(() => map.setView([p.lat, p.lng], 16, { animate: true }), 180);
-        });
-      });
-    }
-
-    document.querySelectorAll('.chip-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        activeChip = btn.dataset.chip;
-        document.querySelectorAll('.chip-btn').forEach(b => {
-          const active = b.dataset.chip === activeChip;
-          b.className = active
-            ? 'chip-btn shrink-0 rounded-full bg-indigo-600 text-white px-3.5 py-1.5 text-xs font-bold shadow-sm'
-            : 'chip-btn shrink-0 rounded-full bg-stone-100 dark:bg-slate-800 px-3.5 py-1.5 text-xs font-semibold';
-        });
-        renderDirectory();
-      });
-    });
-
-    document.getElementById('searchChicche').addEventListener('input', renderDirectory);
-
-    // Eventi tab giorni
     document.querySelectorAll('.day-tab').forEach(tab => {
       tab.addEventListener('click', () => {
         activeDayTab = Number(tab.dataset.tab);
+        renderNextStop();
         renderDayTab();
       });
     });
 
-    // Reset checklist
     document.getElementById('resetChecklistBtn').addEventListener('click', () => {
       doneIds = [];
       localStorage.setItem(STORAGE_KEYS.done, JSON.stringify(doneIds));
       updateProgressSummary();
+      renderNextStop();
       renderDayTab();
       showToast('Checklist azzerata');
     });
 
-    // Filtri mappa
-    document.querySelectorAll('.map-day-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        mapDayFilter = btn.dataset.day;
-        document.querySelectorAll('.map-day-btn').forEach(b => {
-          const active = b.dataset.day === mapDayFilter;
-          b.className = active
-            ? 'map-day-btn shrink-0 rounded-xl bg-indigo-600 text-white px-3 py-2 text-xs font-semibold'
-            : 'map-day-btn shrink-0 rounded-xl bg-stone-100 dark:bg-slate-800 px-3 py-2 text-xs font-semibold';
-        });
-        renderMap();
+    // Quick notes persistence
+    const quickNotesEl = document.getElementById('quickNotesInput');
+    if (quickNotesEl) {
+      quickNotesEl.value = localStorage.getItem(STORAGE_KEYS.notes) || '';
+      quickNotesEl.addEventListener('input', () => {
+        localStorage.setItem(STORAGE_KEYS.notes, quickNotesEl.value);
       });
-    });
-
-    document.querySelectorAll('.layer-toggle').forEach(cb => {
-      cb.addEventListener('change', renderMap);
-    });
-
-    // Copia riepilogo budget
-    document.getElementById('copyBudgetBtn').addEventListener('click', () => {
-      const lines = budgetItems.map(i => `${i.label}: ${i.qty} x €${i.unit.toFixed(2)} = €${(i.qty * i.unit).toFixed(2)}`);
-      const total = budgetItems.reduce((acc, i) => acc + i.qty * i.unit, 0);
-      const text = `Budget Milano 3-6 Gennaio 2027\n${lines.join('\n')}\nTotale: €${total.toFixed(2)}`;
-      const ta = document.createElement('textarea');
-      ta.value = text;
-      document.body.appendChild(ta);
-      ta.select();
-      document.execCommand('copy');
-      document.body.removeChild(ta);
-      showToast('Riepilogo copiato negli appunti!');
-    });
-
-    // Tema chiaro/scuro
-    const themeToggle = document.getElementById('themeToggle');
-    const themeIcon = document.getElementById('themeIcon');
-    function applyTheme(dark) {
-      document.documentElement.classList.toggle('dark', dark);
-      if (themeIcon) themeIcon.textContent = dark ? '☀️' : '🌙';
-    }
-    const savedDark = localStorage.getItem(STORAGE_KEYS.theme) === 'dark';
-    applyTheme(savedDark);
-    themeToggle.addEventListener('click', () => {
-      const isDark = !document.documentElement.classList.contains('dark');
-      applyTheme(isDark);
-      localStorage.setItem(STORAGE_KEYS.theme, isDark ? 'dark' : 'light');
-    });
-
-    // --- PROMPT RAPIDO PER GEMINI ---
-    const GEMINI_PRESETS = {
-      generic: 'In base a questi dati, aiutami con: [scrivi qui la tua richiesta, es. alternative vicino a me / cambio programma / consigli pratici].',
-      rain: 'Piove o fa molto freddo: suggeriscimi 2-3 alternative al chiuso (chiese, gallerie, mercati coperti, caffè storici) comode dalla zona attuale o da Crocetta/M3.',
-      food: 'Consigliami un posto economico e verace (street food, forno o trattoria) aperto adesso vicino alla mia tappa/zona, senza trappole per turisti.',
-      transit: 'Indicami il percorso più rapido con metro M3 / tram ATM (considerando eventuali orari festivi del 3 gen o Epifania 6 gen) per spostarmi da qui alla prossima tappa o tornare all’alloggio.',
-      open: 'Considerando il giorno della settimana (attenzione alle chiusure del lunedì 4/1 e al festivo del 6/1), dimmi cosa è sicuramente aperto in questa fascia oraria.'
-    };
-
-    function buildGeminiPrompt(presetKey = 'generic') {
-      const ending = GEMINI_PRESETS[presetKey] || GEMINI_PRESETS.generic;
-      return [
-        'Contesto rapido del mio viaggio a Milano (usalo come riferimento):',
-        '- Date e durata: 3–6 gennaio 2027 (3 notti). Arrivo dom 3/1 ore 13:41; partenza mer 6/1 mattina presto (Epifania, festivo).',
-        '- Alloggio (base): Crocetta Charme, Corso di Porta Vigentina 36, Milano (zona Crocetta / Porta Romana, metro M3 Crocetta a 2 min a piedi).',
-        '- Trasporti: Metro M3 sotto casa; biglietto ATM €2,20 / pass 3 giorni €15,50 (verifica orari festivi il 6/1).',
-        '- Stile e vincoli: ritmi tranquilli, chicche nascoste, cortili, case-museo, street food e trattorie economiche/veraci. Attenzione ai musei civici chiusi lunedì 4/1.',
-        '- Programma sintetico:',
-        '  • Dom 3/1: Arrivo 13:41, Rotonda della Besana, Chiostri Statale, cena Trattoria de la Trebia.',
-        '  • Lun 4/1: Cortili Quadrilatero/Palazzo Morando, Panzerotti Luini, Brera (solo cortili/passaggi), cena Osteria del Trenino.',
-        '  • Mar 5/1: Casa Museo Boschi Di Stefano, Mercato Porta Venezia, Vicolo dei Lavandai/Navigli, cena Rosticceria Ticinese.',
-        '  • Mer 6/1: Colazione sotto casa, eventuale Sant’Eustorgio (esterno), partenza mattina presto.',
-        '  • Extra opzionali: San Bernardino alle Ossa, San Maurizio al Monastero Maggiore, Via Lincoln, Casa Galimberti.',
-        '',
-        `Richiesta: ${ending}`
-      ].join('\n');
     }
 
-    async function copyToClipboard(text) {
-      if (navigator.clipboard && window.isSecureContext) {
-        try {
-          await navigator.clipboard.writeText(text);
-          return true;
-        } catch (_) {
-          // fallback below
-        }
-      }
-      const ta = document.createElement('textarea');
-      ta.value = text;
-      ta.setAttribute('readonly', '');
-      ta.style.position = 'fixed';
-      ta.style.opacity = '0';
-      document.body.appendChild(ta);
-      ta.select();
-      const ok = document.execCommand('copy');
-      document.body.removeChild(ta);
-      return ok;
-    }
-
-    const geminiPromptEl = document.getElementById('geminiPromptText');
-    let activeGeminiPreset = 'generic';
-
-    function setGeminiPreset(presetKey) {
-      activeGeminiPreset = presetKey;
-      document.querySelectorAll('.gemini-preset-btn').forEach(btn => {
-        const active = btn.dataset.geminiPreset === presetKey;
-        btn.className = active
-          ? 'gemini-preset-btn shrink-0 rounded-full bg-indigo-600 text-white px-3.5 py-1.5 text-xs font-bold shadow-sm'
-          : 'gemini-preset-btn shrink-0 rounded-full bg-stone-100 dark:bg-slate-800 px-3.5 py-1.5 text-xs font-semibold';
-      });
-      if (geminiPromptEl) geminiPromptEl.value = buildGeminiPrompt(presetKey);
-    }
-
-    document.querySelectorAll('.gemini-preset-btn').forEach(btn => {
-      btn.addEventListener('click', () => setGeminiPreset(btn.dataset.geminiPreset));
+    document.getElementById('shareStateBtn')?.addEventListener('click', () => {
+      if (typeof shareSyncState === 'function') shareSyncState();
     });
 
-    document.getElementById('resetGeminiBtn')?.addEventListener('click', () => {
-      setGeminiPreset(activeGeminiPreset);
-      showToast('Prompt ripristinato');
-    });
-
-    document.getElementById('copyGeminiBtn')?.addEventListener('click', async () => {
-      const text = geminiPromptEl?.value || buildGeminiPrompt(activeGeminiPreset);
-      await copyToClipboard(text);
-      showToast('Prompt copiato negli appunti!');
-    });
-
-    document.getElementById('openGeminiWebBtn')?.addEventListener('click', async () => {
-      const text = geminiPromptEl?.value || buildGeminiPrompt(activeGeminiPreset);
-      await copyToClipboard(text);
-      showToast('Prompt copiato! Incollalo su Gemini');
-      window.open('https://gemini.google.com/app', '_blank', 'noopener');
-    });
-
-    document.getElementById('shareGeminiBtn')?.addEventListener('click', async () => {
-      const text = geminiPromptEl?.value || buildGeminiPrompt(activeGeminiPreset);
-      if (navigator.share) {
-        try {
-          await navigator.share({
-            title: 'Contesto Viaggio Milano 3–6 Gen 2027',
-            text
-          });
-          showToast('Prompt condiviso!');
-          return;
-        } catch (err) {
-          if (err && err.name === 'AbortError') return;
-        }
-      }
-      await copyToClipboard(text);
-      showToast('Prompt copiato! Incollalo su Gemini');
-      window.open('https://gemini.google.com/app', '_blank', 'noopener');
-    });
-
-    // Avvio iniziale
-    updateProgressSummary();
+    renderNextStop();
     renderDayTab();
-    renderMap();
-    renderDirectory();
-    renderBudget();
-    setGeminiPreset('generic');
   </script>
 </body>
 </html>

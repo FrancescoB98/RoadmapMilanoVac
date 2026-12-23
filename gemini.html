@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Prompt per Gemini · Milano 3–6 Gennaio 2027</title>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: { extend: { fontFamily: { sans: ['Inter', 'sans-serif'] } } }
+    };
+  </script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body data-page="gemini" class="bg-stone-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 transition-colors duration-200 antialiased overflow-x-hidden pb-10">
+
+  <main class="page-enter mx-auto max-w-7xl space-y-6 px-4 py-5 sm:px-6">
+    <section class="rounded-2xl border border-stone-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 sm:p-6 shadow-sm space-y-5">
+      <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <h2 class="text-lg sm:text-xl font-extrabold">🤖 Prompt Rapido per Gemini</h2>
+          <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">Contesto sintetico e preciso del viaggio da copiare o condividere al volo con Gemini in caso di imprevisti o consigli in diretta.</p>
+        </div>
+        <div class="flex items-center gap-2 self-start sm:self-auto">
+          <button id="includeGpsBtn" type="button" class="rounded-xl border border-stone-200 dark:border-slate-700 bg-stone-100 dark:bg-slate-800 hover:bg-stone-200 dark:hover:bg-slate-700 px-3 py-2 text-xs font-bold transition">
+            📍 Includi GPS
+          </button>
+          <button id="resetGeminiBtn" type="button" class="rounded-xl border border-stone-200 dark:border-slate-700 px-3 py-2 text-xs font-semibold hover:bg-stone-100 dark:hover:bg-slate-800 transition">
+            ↺ Ripristina
+          </button>
+        </div>
+      </div>
+
+      <div class="space-y-2">
+        <div class="text-xs font-semibold text-slate-500 dark:text-slate-400">Adatta la richiesta finale (opzionale):</div>
+        <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1" id="geminiPresetChips">
+          <button type="button" data-gemini-preset="generic" class="gemini-preset-btn shrink-0 rounded-full bg-indigo-600 text-white px-3.5 py-1.5 text-xs font-bold shadow-sm">💬 Generico</button>
+          <button type="button" data-gemini-preset="rain" class="gemini-preset-btn shrink-0 rounded-full bg-stone-100 dark:bg-slate-800 px-3.5 py-1.5 text-xs font-semibold">🌧️ Piano pioggia</button>
+          <button type="button" data-gemini-preset="food" class="gemini-preset-btn shrink-0 rounded-full bg-stone-100 dark:bg-slate-800 px-3.5 py-1.5 text-xs font-semibold">🍝 Dove mangiare</button>
+          <button type="button" data-gemini-preset="transit" class="gemini-preset-btn shrink-0 rounded-full bg-stone-100 dark:bg-slate-800 px-3.5 py-1.5 text-xs font-semibold">🚇 Mezzi &amp; orari</button>
+          <button type="button" data-gemini-preset="open" class="gemini-preset-btn shrink-0 rounded-full bg-stone-100 dark:bg-slate-800 px-3.5 py-1.5 text-xs font-semibold">🏛️ Cosa è aperto</button>
+        </div>
+      </div>
+
+      <div class="space-y-2">
+        <label for="geminiPromptText" class="sr-only">Testo del prompt per Gemini</label>
+        <textarea id="geminiPromptText" rows="13" class="w-full rounded-2xl border border-stone-200 dark:border-slate-700 bg-stone-50 dark:bg-slate-950 p-3.5 text-xs sm:text-sm leading-relaxed text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+        <p class="text-[11px] text-slate-500 dark:text-slate-400">Include automaticamente orario attuale, tappe già completate, alloggio, trasporti e programma (più GPS se attivato).</p>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+        <button id="copyGeminiBtn" type="button" class="flex items-center justify-center gap-2 rounded-xl border border-stone-200 dark:border-slate-700 bg-stone-100 dark:bg-slate-800 hover:bg-stone-200 dark:hover:bg-slate-700 px-4 py-3 text-sm font-bold transition">
+          📋 Copia prompt
+        </button>
+        <button id="shareGeminiBtn" type="button" class="sm:col-span-2 flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 text-white px-4 py-3 text-sm font-bold shadow-md transition">
+          ✨ Condividi a Gemini
+        </button>
+      </div>
+      <div class="flex items-center justify-between gap-2 rounded-xl bg-indigo-50/70 dark:bg-indigo-950/40 border border-indigo-200/60 dark:border-indigo-800/50 px-3.5 py-2.5 text-xs text-indigo-950 dark:text-indigo-200">
+        <span>Vuoi aprire subito Gemini nel browser?</span>
+        <button id="openGeminiWebBtn" type="button" class="shrink-0 font-bold text-indigo-600 dark:text-indigo-400 hover:underline">
+          Copia &amp; Apri Gemini ↗
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <script src="js/data.js"></script>
+  <script src="js/layout.js"></script>
+  <script>
+    const geminiPromptEl = document.getElementById('geminiPromptText');
+    let activeGeminiPreset = 'generic';
+    let gpsCoords = null;
+
+    function getPromptOptions() {
+      return { doneIds: getDoneIds(), gpsCoords };
+    }
+
+    function setGeminiPreset(presetKey) {
+      activeGeminiPreset = presetKey;
+      document.querySelectorAll('.gemini-preset-btn').forEach(btn => {
+        const active = btn.dataset.geminiPreset === presetKey;
+        btn.className = active
+          ? 'gemini-preset-btn shrink-0 rounded-full bg-indigo-600 text-white px-3.5 py-1.5 text-xs font-bold shadow-sm'
+          : 'gemini-preset-btn shrink-0 rounded-full bg-stone-100 dark:bg-slate-800 px-3.5 py-1.5 text-xs font-semibold';
+      });
+      if (geminiPromptEl) geminiPromptEl.value = buildGeminiPrompt(presetKey, getPromptOptions());
+    }
+
+    document.getElementById('includeGpsBtn')?.addEventListener('click', () => {
+      if (gpsCoords) {
+        gpsCoords = null;
+        const btn = document.getElementById('includeGpsBtn');
+        if (btn) btn.className = 'rounded-xl border border-stone-200 dark:border-slate-700 bg-stone-100 dark:bg-slate-800 hover:bg-stone-200 dark:hover:bg-slate-700 px-3 py-2 text-xs font-bold transition';
+        setGeminiPreset(activeGeminiPreset);
+        showToast('Posizione GPS rimossa dal prompt');
+        return;
+      }
+      if (!navigator.geolocation) {
+        showToast('Geolocalizzazione non supportata');
+        return;
+      }
+      showToast('Recupero posizione GPS...');
+      navigator.geolocation.getCurrentPosition(
+        pos => {
+          gpsCoords = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+          const btn = document.getElementById('includeGpsBtn');
+          if (btn) btn.className = 'rounded-xl bg-indigo-600 text-white px-3 py-2 text-xs font-bold shadow-sm transition';
+          setGeminiPreset(activeGeminiPreset);
+          showToast('Posizione GPS aggiunta al prompt!');
+        },
+        () => showToast('Attiva il GPS per includere la posizione'),
+        { enableHighAccuracy: true, timeout: 8000 }
+      );
+    });
+
+    document.querySelectorAll('.gemini-preset-btn').forEach(btn => {
+      btn.addEventListener('click', () => setGeminiPreset(btn.dataset.geminiPreset));
+    });
+
+    document.getElementById('resetGeminiBtn')?.addEventListener('click', () => {
+      setGeminiPreset(activeGeminiPreset);
+      showToast('Prompt ripristinato');
+    });
+
+    document.getElementById('copyGeminiBtn')?.addEventListener('click', async () => {
+      const text = geminiPromptEl?.value || buildGeminiPrompt(activeGeminiPreset, getPromptOptions());
+      await copyToClipboard(text);
+      showToast('Prompt copiato negli appunti!');
+    });
+
+    document.getElementById('openGeminiWebBtn')?.addEventListener('click', async () => {
+      const text = geminiPromptEl?.value || buildGeminiPrompt(activeGeminiPreset, getPromptOptions());
+      await copyToClipboard(text);
+      showToast('Prompt copiato! Incollalo su Gemini');
+      window.open('https://gemini.google.com/app', '_blank', 'noopener');
+    });
+
+    document.getElementById('shareGeminiBtn')?.addEventListener('click', async () => {
+      const text = geminiPromptEl?.value || buildGeminiPrompt(activeGeminiPreset, getPromptOptions());
+      if (navigator.share) {
+        try {
+          await navigator.share({
+            title: 'Contesto Viaggio Milano 3–6 Gen 2027',
+            text
+          });
+          showToast('Prompt condiviso!');
+          return;
+        } catch (err) {
+          if (err && err.name === 'AbortError') return;
+        }
+      }
+      await copyToClipboard(text);
+      showToast('Prompt copiato! Incollalo su Gemini');
+      window.open('https://gemini.google.com/app', '_blank', 'noopener');
+    });
+
+    setGeminiPreset('generic');
+  </script>
+</body>
+</html>

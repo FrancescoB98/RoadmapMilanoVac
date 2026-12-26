@@ -3,6 +3,7 @@
 const NAV_ITEMS = [
   { id: 'itinerario', href: 'index.html', icon: '🗓️', label: 'Itinerario', drawerLabel: 'Itinerario & Checklist' },
   { id: 'mappa', href: 'mappa.html', icon: '🗺️', label: 'Mappa', drawerLabel: 'Mappa Interattiva' },
+  { id: 'luoghi', href: 'luoghi.html', icon: '🏛️', label: 'Luoghi', drawerLabel: 'Tutti i Luoghi' },
   { id: 'chicche', href: 'chicche.html', icon: '✨', label: 'Chicche', drawerLabel: 'Chicche & Food' },
   { id: 'budget', href: 'budget.html', icon: '💶', label: 'Budget', drawerLabel: 'Budget' },
   { id: 'gemini', href: 'gemini.html', icon: '🤖', label: 'Gemini', drawerLabel: 'Prompt per Gemini' }

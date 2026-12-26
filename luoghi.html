@@ -16,16 +16,16 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/style.css?v=3" />
+  <link rel="stylesheet" href="css/style.css?v=5" />
 </head>
 <body data-page="luoghi" class="bg-stone-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 transition-colors duration-200 antialiased overflow-x-hidden pb-10">
 
   <main class="page-enter mx-auto max-w-7xl space-y-6 px-4 py-5 sm:px-6">
-    <section class="rounded-2xl border border-stone-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 sm:p-6 shadow-sm space-y-5">
+    <section class="rounded-2xl border border-stone-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 sm:p-6 shadow-sm space-y-4">
       <div class="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
         <div>
           <h2 class="text-lg sm:text-xl font-extrabold">🏛️ Tutti i Luoghi da Visitare</h2>
-          <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">Costi, tempi di visita, distanza dall’alloggio (Crocetta), link a Google Maps e siti ufficiali per prenotazioni.</p>
+          <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">Anteprime, filtri per tipologia, costi, tempi di visita, distanza dall’alloggio, Google Maps e prenotazioni.</p>
         </div>
 
         <div class="flex flex-col sm:flex-row gap-2 w-full lg:w-auto">
@@ -41,12 +41,26 @@
         </div>
       </div>
 
+      <!-- Filtri per tipologia -->
+      <div class="space-y-2">
+        <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Tipologia</div>
+        <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1" id="luoghiTypeChips">
+          <button type="button" data-type="all" class="type-chip shrink-0 rounded-full bg-indigo-600 text-white px-3.5 py-1.5 text-xs font-bold shadow-sm">Tutte</button>
+          <button type="button" data-type="musei" class="type-chip shrink-0 rounded-full bg-stone-100 dark:bg-slate-800 px-3.5 py-1.5 text-xs font-semibold">🏛️ Musei &amp; Cinema</button>
+          <button type="button" data-type="chiese" class="type-chip shrink-0 rounded-full bg-stone-100 dark:bg-slate-800 px-3.5 py-1.5 text-xs font-semibold">⛪ Chiese &amp; Santuari</button>
+          <button type="button" data-type="cortili" class="type-chip shrink-0 rounded-full bg-stone-100 dark:bg-slate-800 px-3.5 py-1.5 text-xs font-semibold">🏰 Cortili &amp; Architettura</button>
+          <button type="button" data-type="parchi" class="type-chip shrink-0 rounded-full bg-stone-100 dark:bg-slate-800 px-3.5 py-1.5 text-xs font-semibold">🌿 Parchi &amp; Passeggiate</button>
+          <button type="button" data-type="esperienze" class="type-chip shrink-0 rounded-full bg-stone-100 dark:bg-slate-800 px-3.5 py-1.5 text-xs font-semibold">✨ Relax &amp; Esperienze</button>
+        </div>
+      </div>
+
+      <!-- Filtri rapidi secondari -->
       <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1" id="luoghiFilterChips">
-        <button type="button" data-filter="all" class="luoghi-chip shrink-0 rounded-full bg-indigo-600 text-white px-3.5 py-1.5 text-xs font-bold shadow-sm">Tutti</button>
-        <button type="button" data-filter="sight" class="luoghi-chip shrink-0 rounded-full bg-stone-100 dark:bg-slate-800 px-3.5 py-1.5 text-xs font-semibold">✨ Diurni</button>
-        <button type="button" data-filter="sera" class="luoghi-chip shrink-0 rounded-full bg-stone-100 dark:bg-slate-800 px-3.5 py-1.5 text-xs font-semibold">🌙 Serali</button>
-        <button type="button" data-filter="free" class="luoghi-chip shrink-0 rounded-full bg-stone-100 dark:bg-slate-800 px-3.5 py-1.5 text-xs font-semibold">🆓 Gratis</button>
-        <button type="button" data-filter="booking" class="luoghi-chip shrink-0 rounded-full bg-stone-100 dark:bg-slate-800 px-3.5 py-1.5 text-xs font-semibold">🎟️ Con sito / prenotazione</button>
+        <button type="button" data-filter="all" class="luoghi-chip shrink-0 rounded-full bg-slate-900 dark:bg-slate-200 text-white dark:text-slate-900 px-3 py-1 text-[11px] font-bold">Tutti gli orari</button>
+        <button type="button" data-filter="sight" class="luoghi-chip shrink-0 rounded-full bg-stone-100 dark:bg-slate-800 px-3 py-1 text-[11px] font-semibold">✨ Diurni</button>
+        <button type="button" data-filter="sera" class="luoghi-chip shrink-0 rounded-full bg-stone-100 dark:bg-slate-800 px-3 py-1 text-[11px] font-semibold">🌙 Serali</button>
+        <button type="button" data-filter="free" class="luoghi-chip shrink-0 rounded-full bg-stone-100 dark:bg-slate-800 px-3 py-1 text-[11px] font-semibold">🆓 Gratis</button>
+        <button type="button" data-filter="booking" class="luoghi-chip shrink-0 rounded-full bg-stone-100 dark:bg-slate-800 px-3 py-1 text-[11px] font-semibold">🎟️ Con prenotazione / sito</button>
       </div>
 
       <div id="luoghiCount" class="text-xs font-semibold text-slate-500 dark:text-slate-400"></div>
@@ -55,10 +69,146 @@
     </section>
   </main>
 
-  <script src="js/data.js?v=3"></script>
-  <script src="js/layout.js?v=3"></script>
+  <!-- Preview Modal -->
+  <div id="luogoPreviewModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/70 backdrop-blur-xs p-4" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="w-full max-w-lg overflow-hidden rounded-3xl border border-stone-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-2xl">
+      <div id="modalBanner" class="relative h-52 sm:h-60 w-full overflow-hidden bg-gradient-to-br from-indigo-600 to-violet-700">
+        <img id="modalImg" src="" alt="" class="hidden h-full w-full object-cover" />
+        <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-black/15 to-transparent"></div>
+        <button id="modalCloseBtn" type="button" aria-label="Chiudi anteprima" class="absolute top-3 right-3 flex h-9 w-9 items-center justify-center rounded-full bg-black/50 text-white hover:bg-black/70 transition">✕</button>
+        <div class="absolute bottom-3 left-4 right-4 text-white space-y-1">
+          <div id="modalBadges" class="flex flex-wrap gap-1.5 text-[11px] font-bold"></div>
+          <h3 id="modalTitle" class="text-lg sm:text-xl font-extrabold leading-tight"></h3>
+        </div>
+      </div>
+      <div id="modalBody" class="p-4 sm:p-5 space-y-4"></div>
+    </div>
+  </div>
+
+  <script src="js/data.js?v=5"></script>
+  <script src="js/layout.js?v=5"></script>
   <script>
     let activeFilter = 'all';
+    let activeType = 'all';
+    const thumbCache = JSON.parse(sessionStorage.getItem('mi2027_wiki_thumbs') || '{}');
+
+    async function fetchWikiThumb(wikiTitle) {
+      if (!wikiTitle) return null;
+      if (Object.prototype.hasOwnProperty.call(thumbCache, wikiTitle)) {
+        return thumbCache[wikiTitle];
+      }
+      try {
+        const res = await fetch(`https://it.wikipedia.org/api/rest_v1/page/summary/${wikiTitle}`);
+        if (!res.ok) throw new Error('not found');
+        const data = await res.json();
+        const url = data?.thumbnail?.source || null;
+        thumbCache[wikiTitle] = url;
+        sessionStorage.setItem('mi2027_wiki_thumbs', JSON.stringify(thumbCache));
+        return url;
+      } catch (_) {
+        thumbCache[wikiTitle] = null;
+        return null;
+      }
+    }
+
+    function hydrateCardPreviews() {
+      document.querySelectorAll('img[data-wiki-title]').forEach(async img => {
+        const title = img.dataset.wikiTitle;
+        if (!title) return;
+        const url = await fetchWikiThumb(title);
+        if (url) {
+          img.src = url;
+          img.onload = () => img.classList.remove('opacity-0');
+        }
+      });
+    }
+
+    function openPreviewModal(placeId) {
+      const p = PLACES.find(x => x.id === placeId);
+      if (!p) return;
+      const modal = document.getElementById('luogoPreviewModal');
+      const banner = document.getElementById('modalBanner');
+      const img = document.getElementById('modalImg');
+      const titleEl = document.getElementById('modalTitle');
+      const badgesEl = document.getElementById('modalBadges');
+      const bodyEl = document.getElementById('modalBody');
+
+      const typeMeta = PLACE_TYPES[p.placeType] || { label: '✨ Luogo', icon: '✨', gradient: 'from-indigo-600 to-violet-700' };
+      const dist = formatDistance(haversineMeters(BASE_STAY.lat, BASE_STAY.lng, p.lat, p.lng));
+
+      banner.className = `relative h-52 sm:h-60 w-full overflow-hidden bg-gradient-to-br ${typeMeta.gradient}`;
+      const cachedUrl = p.wikiTitle ? thumbCache[p.wikiTitle] : null;
+      if (cachedUrl) {
+        img.src = cachedUrl;
+        img.alt = p.name;
+        img.classList.remove('hidden');
+      } else {
+        img.classList.add('hidden');
+        if (p.wikiTitle) {
+          fetchWikiThumb(p.wikiTitle).then(url => {
+            if (url) {
+              img.src = url;
+              img.alt = p.name;
+              img.classList.remove('hidden');
+            }
+          });
+        }
+      }
+
+      badgesEl.innerHTML = `
+        <span class="rounded-full bg-white/20 backdrop-blur px-2.5 py-0.5">${typeMeta.label}</span>
+        ${p.zone ? `<span class="rounded-full bg-black/35 backdrop-blur px-2.5 py-0.5">📍 ${p.zone}</span>` : ''}
+      `;
+      titleEl.textContent = p.name;
+
+      bodyEl.innerHTML = `
+        <p class="text-xs text-slate-500 dark:text-slate-400">📍 ${p.address}</p>
+        <div class="grid grid-cols-3 gap-2 text-xs">
+          <div class="rounded-xl bg-stone-100 dark:bg-slate-800 p-2.5">
+            <div class="text-[10px] text-slate-500">Costo</div>
+            <div class="font-bold mt-0.5">${p.priceTag}</div>
+          </div>
+          <div class="rounded-xl bg-stone-100 dark:bg-slate-800 p-2.5">
+            <div class="text-[10px] text-slate-500">Visita</div>
+            <div class="font-bold mt-0.5">${p.visitDuration || 'Variabile'}</div>
+          </div>
+          <div class="rounded-xl bg-stone-100 dark:bg-slate-800 p-2.5">
+            <div class="text-[10px] text-slate-500">Dall’alloggio</div>
+            <div class="font-bold mt-0.5">${dist}</div>
+          </div>
+        </div>
+        <p class="text-sm text-slate-700 dark:text-slate-200 leading-relaxed">${p.desc}</p>
+        <div class="flex flex-wrap items-center gap-2 pt-1">
+          <a href="${gmapsPlaceUrl(p)}" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white px-3.5 py-2.5 text-xs font-bold shadow-sm transition">
+            📍 Apri su Google Maps ↗
+          </a>
+          <a href="mappa.html?focus=${p.id}" class="inline-flex items-center gap-1.5 rounded-xl border border-stone-200 dark:border-slate-700 px-3.5 py-2.5 text-xs font-semibold hover:bg-stone-100 dark:hover:bg-slate-800 transition">
+            🗺️ Mappa interna
+          </a>
+          ${p.bookingUrl ? `<a href="${p.bookingUrl}" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 rounded-xl bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 px-3.5 py-2.5 text-xs font-bold hover:bg-indigo-100 transition">🎟️ ${p.bookingLabel || 'Prenota'} ↗</a>` : ''}
+        </div>
+      `;
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closePreviewModal() {
+      const modal = document.getElementById('luogoPreviewModal');
+      if (!modal) return;
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      document.body.style.overflow = '';
+    }
+
+    document.getElementById('modalCloseBtn')?.addEventListener('click', closePreviewModal);
+    document.getElementById('luogoPreviewModal')?.addEventListener('click', e => {
+      if (e.target.id === 'luogoPreviewModal') closePreviewModal();
+    });
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') closePreviewModal();
+    });
 
     function renderLuoghi() {
       const q = (document.getElementById('searchLuoghi')?.value || '').trim().toLowerCase();
@@ -71,14 +221,15 @@
           distFromStay: haversineMeters(BASE_STAY.lat, BASE_STAY.lng, p.lat, p.lng)
         }))
         .filter(p => {
+          const matchType = activeType === 'all' || p.placeType === activeType;
           const matchFilter =
             activeFilter === 'all' ||
             (activeFilter === 'sight' && p.kind === 'sight') ||
             (activeFilter === 'sera' && p.kind === 'sera') ||
             (activeFilter === 'free' && p.priceKey === 'free') ||
             (activeFilter === 'booking' && Boolean(p.bookingUrl));
-          const matchText = !q || `${p.name} ${p.address} ${p.desc}`.toLowerCase().includes(q);
-          return matchFilter && matchText;
+          const matchText = !q || `${p.name} ${p.address} ${p.zone || ''} ${p.desc}`.toLowerCase().includes(q);
+          return matchType && matchFilter && matchText;
         });
 
       if (sortMode === 'distance') {
@@ -101,53 +252,87 @@
       }
 
       grid.innerHTML = list.map(p => {
-        const typeBadge = p.kind === 'sera' ? '🌙 Attività serale' : (p.time === 'Extra' ? '✨ Chicca extra' : `🗓️ Giorno ${p.day} · ${p.time}`);
+        const typeMeta = PLACE_TYPES[p.placeType] || { label: '✨ Luogo', icon: '✨', gradient: 'from-indigo-600 to-violet-700' };
+        const timeBadge = p.kind === 'sera' ? '🌙 Sera' : (p.time === 'Extra' ? '✨ Extra' : `🗓️ G${p.day} · ${p.time}`);
         const bookingBtn = p.bookingUrl
           ? `<a href="${p.bookingUrl}" target="_blank" rel="noopener" class="inline-flex items-center gap-1 rounded-xl border border-indigo-200 dark:border-indigo-800 bg-indigo-50 dark:bg-indigo-950/60 hover:bg-indigo-100 dark:hover:bg-indigo-900/60 text-indigo-700 dark:text-indigo-300 px-3 py-2 text-xs font-bold transition">🎟️ ${p.bookingLabel || 'Prenota / Info'} ↗</a>`
           : `<span class="inline-flex items-center gap-1 rounded-xl bg-stone-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 px-3 py-2 text-xs font-semibold">🆓 Accesso libero</span>`;
 
         return `
-          <article class="rounded-2xl border border-stone-200 dark:border-slate-800 p-4 sm:p-5 flex flex-col justify-between gap-4 hover:shadow-md transition">
-            <div class="space-y-3">
-              <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
-                <span class="rounded-full bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 px-2.5 py-0.5 font-semibold">${typeBadge}</span>
-                <span class="rounded-full bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 px-2.5 py-0.5 font-bold">💶 ${p.priceTag}</span>
+          <article class="overflow-hidden rounded-2xl border border-stone-200 dark:border-slate-800 flex flex-col justify-between hover:shadow-md transition">
+            <!-- Visual Preview Banner -->
+            <button type="button" data-preview-id="${p.id}" class="preview-trigger group relative h-36 sm:h-40 w-full overflow-hidden bg-gradient-to-br ${typeMeta.gradient} text-left focus:outline-none">
+              <div class="absolute inset-0 flex flex-col items-center justify-center text-white/25 select-none">
+                <span class="text-5xl">${typeMeta.icon}</span>
               </div>
-
-              <div>
-                <h3 class="font-extrabold text-base sm:text-lg leading-snug">${p.name}</h3>
-                <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">📍 ${p.address}</p>
+              ${p.wikiTitle ? `<img data-wiki-title="${p.wikiTitle}" alt="${p.name}" loading="lazy" class="absolute inset-0 h-full w-full object-cover opacity-0 transition-opacity duration-300 group-hover:scale-105" />` : ''}
+              <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-black/15 to-black/10"></div>
+              <div class="absolute top-2.5 left-2.5 right-2.5 flex items-center justify-between gap-2 text-[11px] font-bold text-white">
+                <span class="rounded-full bg-black/45 backdrop-blur px-2.5 py-0.5">${typeMeta.label}</span>
+                <span class="rounded-full bg-emerald-600/90 backdrop-blur px-2.5 py-0.5">💶 ${p.priceTag}</span>
               </div>
-
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
-                <div class="rounded-xl bg-stone-100 dark:bg-slate-800/70 px-3 py-2">
-                  <div class="text-[11px] text-slate-500 dark:text-slate-400">Tempo di visita</div>
-                  <div class="font-bold mt-0.5">⏱️ ${p.visitDuration || 'Variabile'}</div>
+              <div class="absolute bottom-2.5 left-3 right-3 flex items-end justify-between gap-2 text-white">
+                <div class="min-w-0">
+                  <div class="text-[11px] text-white/80 font-medium truncate">${p.zone || 'Milano'} · ${timeBadge}</div>
+                  <h3 class="font-extrabold text-sm sm:text-base leading-snug line-clamp-1">${p.name}</h3>
                 </div>
-                <div class="rounded-xl bg-stone-100 dark:bg-slate-800/70 px-3 py-2">
-                  <div class="text-[11px] text-slate-500 dark:text-slate-400">Distanza dall’alloggio</div>
-                  <div class="font-bold mt-0.5">📏 ${formatDistance(p.distFromStay)} · ${p.move}</div>
+                <span class="shrink-0 rounded-lg bg-white/20 backdrop-blur px-2 py-1 text-[10px] font-bold">Anteprima ⤢</span>
+              </div>
+            </button>
+
+            <div class="p-4 flex-1 flex flex-col justify-between gap-3">
+              <div class="space-y-2.5">
+                <p class="text-xs text-slate-500 dark:text-slate-400">📍 ${p.address}</p>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+                  <div class="rounded-xl bg-stone-100 dark:bg-slate-800/70 px-3 py-2">
+                    <div class="text-[11px] text-slate-500 dark:text-slate-400">Tempo di visita</div>
+                    <div class="font-bold mt-0.5">⏱️ ${p.visitDuration || 'Variabile'}</div>
+                  </div>
+                  <div class="rounded-xl bg-stone-100 dark:bg-slate-800/70 px-3 py-2">
+                    <div class="text-[11px] text-slate-500 dark:text-slate-400">Distanza dall’alloggio</div>
+                    <div class="font-bold mt-0.5">📏 ${formatDistance(p.distFromStay)} · ${p.move}</div>
+                  </div>
                 </div>
+
+                <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">${p.desc}</p>
               </div>
 
-              <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">${p.desc}</p>
-            </div>
-
-            <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-stone-100 dark:border-slate-800">
-              <div class="flex flex-wrap items-center gap-2">
-                <a href="${gmapsPlaceUrl(p)}" target="_blank" rel="noopener" class="inline-flex items-center gap-1 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white px-3 py-2 text-xs font-bold shadow-sm transition">
-                  📍 Google Maps ↗
-                </a>
-                <a href="mappa.html?focus=${p.id}" class="inline-flex items-center gap-1 rounded-xl border border-stone-200 dark:border-slate-700 hover:bg-stone-100 dark:hover:bg-slate-800 px-3 py-2 text-xs font-semibold transition">
-                  🗺️ Mappa
-                </a>
+              <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-stone-100 dark:border-slate-800">
+                <div class="flex flex-wrap items-center gap-2">
+                  <a href="${gmapsPlaceUrl(p)}" target="_blank" rel="noopener" class="inline-flex items-center gap-1 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white px-3 py-2 text-xs font-bold shadow-sm transition">
+                    📍 Google Maps ↗
+                  </a>
+                  <a href="mappa.html?focus=${p.id}" class="inline-flex items-center gap-1 rounded-xl border border-stone-200 dark:border-slate-700 hover:bg-stone-100 dark:hover:bg-slate-800 px-3 py-2 text-xs font-semibold transition">
+                    🗺️ Mappa
+                  </a>
+                </div>
+                ${bookingBtn}
               </div>
-              ${bookingBtn}
             </div>
           </article>
         `;
       }).join('');
+
+      grid.querySelectorAll('.preview-trigger').forEach(btn => {
+        btn.addEventListener('click', () => openPreviewModal(btn.dataset.previewId));
+      });
+
+      hydrateCardPreviews();
     }
+
+    document.querySelectorAll('.type-chip').forEach(btn => {
+      btn.addEventListener('click', () => {
+        activeType = btn.dataset.type;
+        document.querySelectorAll('.type-chip').forEach(b => {
+          const active = b.dataset.type === activeType;
+          b.className = active
+            ? 'type-chip shrink-0 rounded-full bg-indigo-600 text-white px-3.5 py-1.5 text-xs font-bold shadow-sm'
+            : 'type-chip shrink-0 rounded-full bg-stone-100 dark:bg-slate-800 px-3.5 py-1.5 text-xs font-semibold';
+        });
+        renderLuoghi();
+      });
+    });
 
     document.querySelectorAll('.luoghi-chip').forEach(btn => {
       btn.addEventListener('click', () => {
@@ -155,8 +340,8 @@
         document.querySelectorAll('.luoghi-chip').forEach(b => {
           const active = b.dataset.filter === activeFilter;
           b.className = active
-            ? 'luoghi-chip shrink-0 rounded-full bg-indigo-600 text-white px-3.5 py-1.5 text-xs font-bold shadow-sm'
-            : 'luoghi-chip shrink-0 rounded-full bg-stone-100 dark:bg-slate-800 px-3.5 py-1.5 text-xs font-semibold';
+            ? 'luoghi-chip shrink-0 rounded-full bg-slate-900 dark:bg-slate-200 text-white dark:text-slate-900 px-3 py-1 text-[11px] font-bold'
+            : 'luoghi-chip shrink-0 rounded-full bg-stone-100 dark:bg-slate-800 px-3 py-1 text-[11px] font-semibold';
         });
         renderLuoghi();
       });

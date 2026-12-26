@@ -1,4 +1,4 @@
-const CACHE_NAME = 'milano-2027-v3';
+const CACHE_NAME = 'milano-2027-v5';
 const CORE_ASSETS = [
   './',
   'index.html',

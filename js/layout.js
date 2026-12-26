@@ -189,6 +189,9 @@ function initSharedLayout() {
         <button id="drawerSyncBtn" type="button" class="flex w-full items-center justify-center gap-1.5 rounded-xl border border-stone-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 font-bold text-slate-700 dark:text-slate-200 hover:bg-stone-100 dark:hover:bg-slate-800 transition">
           📤 Condividi stato (WhatsApp)
         </button>
+        <button id="drawerClearCacheBtn" type="button" class="flex w-full items-center justify-center gap-1.5 rounded-xl border border-stone-200 dark:border-slate-700 bg-stone-50 dark:bg-slate-900/60 px-3 py-2 font-semibold text-slate-500 dark:text-slate-400 hover:bg-stone-100 dark:hover:bg-slate-800 transition">
+          🔄 Aggiorna app / Svuota cache
+        </button>
       </div>
     </aside>
 
@@ -297,6 +300,20 @@ function initSharedLayout() {
   });
 
   document.getElementById('drawerSyncBtn')?.addEventListener('click', shareSyncState);
+  document.getElementById('drawerClearCacheBtn')?.addEventListener('click', async () => {
+    try {
+      if ('caches' in window) {
+        const keys = await caches.keys();
+        await Promise.all(keys.map(k => caches.delete(k)));
+      }
+      if ('serviceWorker' in navigator) {
+        const regs = await navigator.serviceWorker.getRegistrations();
+        await Promise.all(regs.map(r => r.unregister()));
+      }
+      sessionStorage.clear();
+    } catch (_) {}
+    window.location.href = `${window.location.pathname}?refresh=${Date.now()}`;
+  });
 
   updateProgressSummary();
   if (syncedNow) {

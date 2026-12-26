@@ -5,7 +5,6 @@ const NAV_ITEMS = [
   { id: 'mappa', href: 'mappa.html', icon: '🗺️', label: 'Mappa', drawerLabel: 'Mappa Interattiva' },
   { id: 'luoghi', href: 'luoghi.html', icon: '🏛️', label: 'Luoghi', drawerLabel: 'Tutti i Luoghi' },
   { id: 'chicche', href: 'chicche.html', icon: '✨', label: 'Chicche', drawerLabel: 'Chicche & Food' },
-  { id: 'budget', href: 'budget.html', icon: '💶', label: 'Budget', drawerLabel: 'Budget' },
   { id: 'gemini', href: 'gemini.html', icon: '🤖', label: 'Gemini', drawerLabel: 'Prompt per Gemini' }
 ];
 
@@ -97,9 +96,6 @@ function importSyncFromUrl() {
     if (Array.isArray(data.done)) {
       localStorage.setItem(STORAGE_KEYS.done, JSON.stringify(data.done));
     }
-    if (Array.isArray(data.budget)) {
-      localStorage.setItem(STORAGE_KEYS.budget, JSON.stringify(data.budget));
-    }
     if (typeof data.notes === 'string') {
       localStorage.setItem(STORAGE_KEYS.notes, data.notes);
     }
@@ -116,7 +112,6 @@ function importSyncFromUrl() {
 function buildSyncUrl() {
   const payload = {
     done: getDoneIds(),
-    budget: JSON.parse(localStorage.getItem(STORAGE_KEYS.budget) || 'null'),
     notes: localStorage.getItem(STORAGE_KEYS.notes) || ''
   };
   const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
@@ -130,7 +125,7 @@ async function shareSyncState() {
     try {
       await navigator.share({
         title: 'Stato Viaggio Milano 3–6 Gen',
-        text: 'Apri questo link per sincronizzare checklist, budget e note del viaggio a Milano:',
+        text: 'Apri questo link per sincronizzare checklist e note del viaggio a Milano:',
         url
       });
       showToast('Link di sincronizzazione condiviso!');

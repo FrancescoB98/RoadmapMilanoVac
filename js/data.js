@@ -2,7 +2,6 @@
 
 const STORAGE_KEYS = {
   done: 'mi2027_done',
-  budget: 'mi2027_budget',
   theme: 'mi2027_theme',
   notes: 'mi2027_notes'
 };
@@ -67,14 +66,6 @@ const DAY_META = {
   3: { title: 'Mar 5 Gen · Case-Museo & Navigli', color: '#d97706', alert: 'Musei aperti! Perfetto per Casa Boschi Di Stefano e tramonto ai Navigli.' },
   4: { title: 'Mer 6 Gen · Epifania & Partenza', color: '#e11d48', alert: 'Partenza mattina presto. Verifica gli orari festivi ATM per la linea M3.' }
 };
-
-const DEFAULT_BUDGET = [
-  { id: 'atm', label: 'Abbonamento ATM 3 giorni (o biglietti singoli)', qty: 2, unit: 15.5 },
-  { id: 'colazioni', label: 'Colazioni in forno/caffetteria', qty: 6, unit: 4.5 },
-  { id: 'pranzi', label: 'Pranzi low-cost (focacce, Luini, mercati)', qty: 6, unit: 8.5 },
-  { id: 'cene', label: 'Cene in trattorie/osterie veraci', qty: 6, unit: 18.0 },
-  { id: 'extra', label: 'Extra / ingressi / caffè', qty: 1, unit: 20.0 }
-];
 
 const KIND_LABELS = {
   sight: '✨ Da visitare',

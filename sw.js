@@ -1,15 +1,14 @@
-const CACHE_NAME = 'milano-2027-v2';
+const CACHE_NAME = 'milano-2027-v3';
 const CORE_ASSETS = [
   './',
   'index.html',
   'mappa.html',
   'luoghi.html',
   'chicche.html',
-  'budget.html',
   'gemini.html',
-  'css/style.css',
-  'js/data.js',
-  'js/layout.js',
+  'css/style.css?v=3',
+  'js/data.js?v=3',
+  'js/layout.js?v=3',
   'manifest.json',
   'icons/icon.svg'
 ];

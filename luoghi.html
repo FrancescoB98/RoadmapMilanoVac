@@ -16,7 +16,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/style.css?v=6" />
+  <link rel="stylesheet" href="css/style.css?v=7" />
 </head>
 <body data-page="luoghi" class="bg-stone-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 transition-colors duration-200 antialiased overflow-x-hidden pb-10">
 
@@ -34,9 +34,12 @@
             <span class="pointer-events-none absolute left-3 top-2 text-xs opacity-60">🔍</span>
           </div>
           <select id="sortLuoghi" aria-label="Ordina luoghi" class="rounded-xl border border-stone-200 dark:border-slate-700 bg-stone-50 dark:bg-slate-800 px-3 py-2 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500">
-            <option value="default">Ordine programma</option>
-            <option value="distance">Più vicini all’alloggio</option>
-            <option value="duration">Tempo di visita (breve → lungo)</option>
+            <option value="rating" selected>⭐ Valutazione utenti (alta → bassa)</option>
+            <option value="distance">📏 Distanza dall’alloggio (vicini → lontani)</option>
+            <option value="cost-asc">💶 Costo (economici → cari)</option>
+            <option value="cost-desc">💶 Costo (cari → economici)</option>
+            <option value="duration">⏱️ Tempo di visita (breve → lungo)</option>
+            <option value="default">🗓️ Ordine programma</option>
           </select>
         </div>
       </div>
@@ -85,8 +88,8 @@
     </div>
   </div>
 
-  <script src="js/data.js?v=6"></script>
-  <script src="js/layout.js?v=6"></script>
+  <script src="js/data.js?v=7"></script>
+  <script src="js/layout.js?v=7"></script>
   <script>
     let activeFilter = 'all';
     let activeType = 'all';
@@ -157,6 +160,7 @@
 
       badgesEl.innerHTML = `
         <span class="rounded-full bg-white/20 backdrop-blur px-2.5 py-0.5">${typeMeta.label}</span>
+        ${typeof p.rating === 'number' ? `<span class="rounded-full bg-amber-500/90 backdrop-blur px-2.5 py-0.5">⭐ ${p.rating.toFixed(1).replace('.', ',')}</span>` : ''}
         ${p.zone ? `<span class="rounded-full bg-black/35 backdrop-blur px-2.5 py-0.5">📍 ${p.zone}</span>` : ''}
       `;
       titleEl.textContent = p.name;
@@ -212,7 +216,7 @@
 
     function renderLuoghi() {
       const q = (document.getElementById('searchLuoghi')?.value || '').trim().toLowerCase();
-      const sortMode = document.getElementById('sortLuoghi')?.value || 'default';
+      const sortMode = document.getElementById('sortLuoghi')?.value || 'rating';
 
       let list = PLACES
         .filter(p => p.cat === 'sight')
@@ -232,8 +236,14 @@
           return matchType && matchFilter && matchText;
         });
 
-      if (sortMode === 'distance') {
+      if (sortMode === 'rating') {
+        list.sort((a, b) => (b.rating || 0) - (a.rating || 0) || a.distFromStay - b.distFromStay);
+      } else if (sortMode === 'distance') {
         list.sort((a, b) => a.distFromStay - b.distFromStay);
+      } else if (sortMode === 'cost-asc') {
+        list.sort((a, b) => (a.costAvg ?? 999) - (b.costAvg ?? 999) || (b.rating || 0) - (a.rating || 0));
+      } else if (sortMode === 'cost-desc') {
+        list.sort((a, b) => (b.costAvg ?? 0) - (a.costAvg ?? 0) || (b.rating || 0) - (a.rating || 0));
       } else if (sortMode === 'duration') {
         list.sort((a, b) => (a.visitMinutes || 999) - (b.visitMinutes || 999));
       }
@@ -254,6 +264,9 @@
       grid.innerHTML = list.map(p => {
         const typeMeta = PLACE_TYPES[p.placeType] || { label: '✨ Luogo', icon: '✨', gradient: 'from-indigo-600 to-violet-700' };
         const timeBadge = p.kind === 'sera' ? '🌙 Sera' : (p.time === 'Extra' ? '✨ Extra' : `🗓️ G${p.day} · ${p.time}`);
+        const ratingBadge = typeof p.rating === 'number'
+          ? `<span class="rounded-full bg-amber-500/90 backdrop-blur px-2 py-0.5">⭐ ${p.rating.toFixed(1).replace('.', ',')}</span>`
+          : '';
         const bookingBtn = p.bookingUrl
           ? `<a href="${p.bookingUrl}" target="_blank" rel="noopener" class="inline-flex items-center gap-1 rounded-xl border border-indigo-200 dark:border-indigo-800 bg-indigo-50 dark:bg-indigo-950/60 hover:bg-indigo-100 dark:hover:bg-indigo-900/60 text-indigo-700 dark:text-indigo-300 px-3 py-2 text-xs font-bold transition">🎟️ ${p.bookingLabel || 'Prenota / Info'} ↗</a>`
           : `<span class="inline-flex items-center gap-1 rounded-xl bg-stone-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 px-3 py-2 text-xs font-semibold">🆓 Accesso libero</span>`;
@@ -268,8 +281,11 @@
               ${p.wikiTitle ? `<img data-wiki-title="${p.wikiTitle}" alt="${p.name}" loading="lazy" class="absolute inset-0 h-full w-full object-cover opacity-0 transition-opacity duration-300 group-hover:scale-105" />` : ''}
               <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-black/15 to-black/10"></div>
               <div class="absolute top-2.5 left-2.5 right-2.5 flex items-center justify-between gap-2 text-[11px] font-bold text-white">
-                <span class="rounded-full bg-black/45 backdrop-blur px-2.5 py-0.5">${typeMeta.label}</span>
-                <span class="rounded-full bg-emerald-600/90 backdrop-blur px-2.5 py-0.5">💶 ${p.priceTag}</span>
+                <span class="rounded-full bg-black/45 backdrop-blur px-2.5 py-0.5 truncate">${typeMeta.label}</span>
+                <div class="flex items-center gap-1.5 shrink-0">
+                  ${ratingBadge}
+                  <span class="rounded-full bg-emerald-600/90 backdrop-blur px-2.5 py-0.5">💶 ${p.priceTag}</span>
+                </div>
               </div>
               <div class="absolute bottom-2.5 left-3 right-3 flex items-end justify-between gap-2 text-white">
                 <div class="min-w-0">
